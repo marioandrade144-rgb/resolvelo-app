@@ -1,0 +1,18 @@
+{
+  "name": "Resolvélo - Soluciones paso a paso",
+  "short_name": "Resolvélo",
+  "description": "Contá tu problema cotidiano y obtené un plan paso a paso con mensajes listos para copiar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

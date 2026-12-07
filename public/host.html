@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>#tresenlinea — Docente</title>
+<style>
+  @font-face { font-family: 'TEL Display'; src: url(/fonts/tel-display.ttf) format('truetype'); font-display: block; }
+  @font-face { font-family: 'Poppins'; font-weight: 300; src: local('Poppins Light'), url(/fonts/Poppins-Light.ttf) format('truetype'); }
+  @font-face { font-family: 'Poppins'; font-weight: 400; src: local('Poppins'), local('Poppins Regular'), url(/fonts/Poppins-Regular.ttf) format('truetype'); }
+  @font-face { font-family: 'Poppins'; font-weight: 500 600; src: local('Poppins Medium'), url(/fonts/Poppins-Medium.ttf) format('truetype'); }
+  @font-face { font-family: 'Poppins'; font-weight: 700 900; src: local('Poppins Bold'), url(/fonts/Poppins-Bold.ttf) format('truetype'); }
+  :root {
+    /* Paleta #tresenlinea */
+    --uva: #4b4352; --uva-d: #2e2934; --coral: #e25160; --ladrillo: #af2d24; --menta: #98c7bc; --menta-d: #8bbcb0; --salvia: #518476;
+    --crema: #faf7f2; --white: #fff; --muted: #7a7180;
+    --o0: var(--coral); --o1: var(--salvia); --o2: var(--menta); --o3: var(--uva);
+    --sh: 0 8px 0 rgba(46,41,52,.22); --sh-s: 0 4px 0 rgba(46,41,52,.22);
+    --body: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+    --disp: 'TEL Display', 'Poppins', 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--body); color: var(--uva); background: var(--menta); min-height: 100vh; overflow-x: hidden; }
+  /* Elementos gráficos de fondo (# y o del manual) */
+  .deco { position: fixed; pointer-events: none; z-index: 0; background: var(--menta-d); }
+  .deco.hash { width: 62vh; height: 75vh; right: -8vh; top: 14vh; -webkit-mask: url(/marca/hash.png) center/contain no-repeat; mask: url(/marca/hash.png) center/contain no-repeat; }
+  .deco.o1 { width: 18vh; height: 25vh; left: -4vh; bottom: -4vh; -webkit-mask: url(/marca/o.png) center/contain no-repeat; mask: url(/marca/o.png) center/contain no-repeat; }
+  .deco.o2 { width: 11vh; height: 15vh; left: 11vh; bottom: 2vh; -webkit-mask: url(/marca/o.png) center/contain no-repeat; mask: url(/marca/o.png) center/contain no-repeat; }
+  header, section, .overlay, .modal-bg, .toast-wrap, .conn { position: relative; z-index: 1; }
+
+  .disp { font-family: var(--disp); text-transform: lowercase; font-weight: 400; letter-spacing: .02em; line-height: 1; }
+  .sym { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+  .sym-x { --m: url(/marca/x.png); } .sym-o { --m: url(/marca/o.png); } .sym-hash { --m: url(/marca/hash.png); } .sym-plus { --m: url(/marca/plus.png); }
+
+  button, select, input, textarea { font-family: var(--body); color: var(--uva); }
+  button, select {
+    padding: 9px 18px; border-radius: 999px; border: none; background: var(--white); font-weight: 600; cursor: pointer;
+    font-size: .92rem; box-shadow: var(--sh-s); transition: transform .08s, box-shadow .08s, filter .1s;
+  }
+  select { border-radius: 12px; padding: 8px 12px; }
+  button:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+  button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(46,41,52,.22); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .b-coral { background: var(--coral); color: #fff; } .b-uva { background: var(--uva); color: #fff; }
+  .b-salvia { background: var(--salvia); color: #fff; } .b-ladrillo { background: var(--ladrillo); color: #fff; }
+  .b-menta { background: var(--menta); }
+  .b-big { font-size: 1.25rem; padding: 14px 30px; box-shadow: var(--sh); }
+  .card { background: var(--white); border-radius: 24px; box-shadow: var(--sh); padding: 20px; }
+  .hint { color: var(--muted); font-size: .86rem; line-height: 1.5; }
+
+  /* ---------- Encabezado ---------- */
+  header { background: var(--uva); color: #fff; padding: 10px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { height: 48px; }
+  .brand small { color: var(--menta); font-weight: 500; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; border-left: 2px solid rgba(255,255,255,.25); padding-left: 14px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar label { color: var(--menta); font-size: .74rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  header select { background: #5d5466; color: #fff; box-shadow: none; }
+  header button { box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+
+  .view { display: none; }
+  .view.on { display: block; }
+
+  /* ---------- Sala ---------- */
+  .lobby { max-width: 1420px; margin: 24px auto; padding: 0 22px; display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 1000px) { .lobby { grid-template-columns: 1fr; } }
+  .qr-box { text-align: center; }
+  .qr-box .lobby-logo { width: 88%; max-width: 340px; margin: 4px auto 6px; display: block; }
+  .qr-box h2 { margin: 10px 0 2px; font-size: 2.6rem; color: var(--coral); }
+  .qr-frame { display: inline-block; border-radius: 20px; padding: 10px; background: #fff; border: 6px solid var(--menta); margin: 12px 0 8px; }
+  .qr-frame img { width: 290px; max-width: 68vw; display: block; image-rendering: pixelated; }
+  .join-url { font-weight: 700; font-size: 1.65rem; word-break: break-all; margin: 8px 0 4px; background: var(--uva); color: #fff; border-radius: 14px; padding: 6px 14px; display: inline-block; letter-spacing: .01em; }
+  .lobby-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .lobby-head h2 { margin: 0; font-size: 2.8rem; color: var(--uva); }
+  .seg { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; box-shadow: var(--sh-s); gap: 2px; }
+  .seg button { box-shadow: none; padding: 6px 18px; font-size: 1.05rem; font-weight: 700; }
+  .seg button.on { background: var(--uva); color: #fff; }
+  .seg button:active:not(:disabled), .seg button:hover:not(:disabled) { transform: none; box-shadow: none; }
+  .teams-lobby { display: grid; gap: 18px; }
+  .team-col { border-radius: 22px; box-shadow: var(--sh); overflow: hidden; background: #fff; min-height: 230px; display: flex; flex-direction: column; }
+  .team-col .th { padding: 12px 16px; display: flex; align-items: center; gap: 12px; color: #fff; }
+  .team-col .th .sym { font-size: 2.1rem; background: #fff; }
+  .team-col .th .tname { font-size: 2.6rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 4px; }
+  .team-col .th .tcount { font-family: var(--disp); font-size: 2.4rem; }
+  .team-col .th button { padding: 3px 10px; font-size: .8rem; background: rgba(255,255,255,.22); color: #fff; box-shadow: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; align-content: flex-start; }
+  .chip { background: var(--crema); border-radius: 999px; padding: 5px 4px 5px 14px; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; gap: 2px; animation: pop .25s ease-out; border: 2px solid transparent; }
+  .chip.off { opacity: .45; border: 2px dashed #cfc8d3; }
+  .chip button { background: transparent; padding: 0 7px; font-size: .9rem; box-shadow: none; color: var(--muted); }
+  .chip button:hover { color: var(--uva); transform: none; }
+  @keyframes pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .chips.compact .chip { font-size: .82rem; padding: 2px 2px 2px 10px; }
+  .chips.compact .chip button { padding: 0 4px; font-size: .78rem; }
+  .pick-row { display: flex; justify-content: center; gap: 12px; margin: -6px 0 20px; flex-wrap: wrap; }
+  .assign { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,.08); padding: 6px 8px 6px 14px; border-radius: 999px; }
+  .assign b { font-weight: 500; font-size: .85rem; color: var(--menta); }
+  .assign button { color: #fff; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; }
+  .assign button .sym { background: #fff; }
+  .lobby-actions { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+
+  /* ---------- Juego ---------- */
+  .game { max-width: 1520px; margin: 20px auto; padding: 0 22px; display: grid; grid-template-columns: 300px 1fr 300px; gap: 24px; align-items: start; }
+  @media (max-width: 1150px) { .game { grid-template-columns: 1fr; } }
+  .side-title { margin: 0 0 14px; font-size: 2.5rem; color: var(--coral); }
+  .tcard { border-radius: 18px; margin-bottom: 14px; overflow: hidden; background: var(--crema); transition: transform .2s, box-shadow .2s; }
+  .tcard.active { transform: scale(1.04); box-shadow: 0 0 0 4px var(--uva), var(--sh); }
+  .tcard .th { padding: 8px 12px; display: flex; align-items: center; gap: 10px; color: #fff; }
+  .tcard .th .sym { font-size: 1.6rem; background: #fff; }
+  .tcard .th .nm { font-size: 2.2rem; padding-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tcard .th .pts { margin-left: auto; background: #fff; color: var(--uva); border-radius: 999px; padding: 1px 10px; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+  .tcard .tb { padding: 8px 12px; font-size: .84rem; }
+  .tcard .names { color: var(--muted); font-size: .76rem; margin-top: 3px; max-height: 60px; overflow: auto; }
+  .turn-flag { display: none; background: var(--uva); color: #fff; font-size: .7rem; font-weight: 700; padding: 1px 8px; border-radius: 6px; letter-spacing: .05em; }
+  .tcard.active .turn-flag { display: inline-block; }
+
+  .turn-banner { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 18px; border-radius: 20px; box-shadow: var(--sh); margin-bottom: 24px; color: #fff; }
+  .turn-banner .sym { font-size: 2.4rem; background: #fff; }
+  .turn-banner .big { font-family: var(--disp); text-transform: lowercase; font-size: 2.6rem; line-height: 1; padding-top: 4px; }
+  .turn-banner .small { font-weight: 500; font-size: 1rem; opacity: .9; }
+  .board { display: grid; gap: 16px; margin: 0 auto; }
+  .cell {
+    aspect-ratio: 1; background: #fff; border-radius: 24px; box-shadow: var(--sh); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer; transition: transform .12s, background .12s; position: relative; overflow: hidden;
+  }
+  .cell:hover:not(.taken) { transform: translateY(-4px); background: var(--crema); }
+  .cell .num { font-family: var(--disp); font-size: clamp(2.4rem, 4.6vw, 4.2rem); color: var(--uva); line-height: 1; }
+  .cell.special { box-shadow: inset 0 0 0 5px var(--coral), var(--sh); }
+  .cell.special::after { content: "⚡ robo"; position: absolute; top: 9px; right: 11px; background: var(--coral); color: #fff; font-size: .78rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+  .cell.taken { cursor: default; }
+  .cell.taken .sym { font-size: clamp(3rem, 7vw, 6rem); background: #fff; }
+  .cell .owner { font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.9); margin-top: 6px; }
+  .cell.win { animation: winpulse .9s infinite; box-shadow: 0 0 0 8px #fff, 0 0 0 13px var(--uva); }
+  @keyframes winpulse { 50% { transform: scale(1.05); } }
+  .cell.choosing { box-shadow: 0 0 0 6px var(--uva), var(--sh); }
+
+  .rank-list { list-style: none; padding: 0; margin: 0; }
+  .rank-list li { display: flex; align-items: center; gap: 9px; padding: 7px 2px; border-bottom: 1px solid #eee7ef; font-size: .96rem; }
+  .rank-pos { width: 28px; height: 28px; display: grid; place-items: center; font-weight: 700; border-radius: 50%; font-size: .85rem; flex: none; background: var(--crema); }
+  .rank-list li:nth-child(1) .rank-pos { background: var(--coral); color: #fff; }
+  .rank-list li:nth-child(2) .rank-pos { background: var(--menta); }
+  .rank-list li:nth-child(3) .rank-pos { background: var(--uva); color: #fff; }
+  .rank-list .sym { font-size: 1rem; flex: none; }
+  .rank-name { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-score { font-weight: 700; }
+  .mini-qr { text-align: center; margin-top: 16px; }
+  .mini-qr img { width: 150px; image-rendering: pixelated; border-radius: 10px; border: 5px solid var(--menta); }
+  .mini-qr div { font-weight: 700; font-size: .95rem; word-break: break-all; margin-top: 4px; }
+
+  /* ---------- Pantallas de pregunta / resultado / final ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; overflow: auto; background: var(--uva-d); color: #fff; }
+  .overlay.on { display: flex; }
+  .overlay .deco { position: absolute; background: rgba(255,255,255,.045); }
+  .ov-band { position: relative; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: #fff; }
+  .ov-band .tag { display: flex; align-items: center; gap: 14px; }
+  .ov-band .tag .sym { font-size: 2.6rem; background: #fff; }
+  .ov-band .tag .t1 { font-family: var(--disp); text-transform: lowercase; font-size: 3.2rem; line-height: 1; padding-top: 4px; }
+  .ov-band .tag .t2 { font-weight: 500; opacity: .9; }
+  .special-tag { background: #fff; color: var(--coral); font-weight: 700; padding: 4px 14px; border-radius: 999px; font-size: 1rem; }
+  .ov-body { position: relative; padding: 18px 34px 26px; display: flex; flex-direction: column; flex: 1; }
+  .tline { height: 12px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+  .tline i { display: block; height: 100%; background: var(--menta); transition: width .1s linear, background .3s; border-radius: 99px; }
+  .tline.low i { background: var(--coral); }
+  .timer { width: 104px; height: 104px; border-radius: 50%; background: #fff; color: var(--uva); display: grid; place-items: center; font-family: var(--disp); font-size: 3.6rem; line-height: 1; padding-top: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+  .timer.low { background: var(--coral); color: #fff; animation: winpulse .5s infinite; }
+  .q-text { font-weight: 600; font-size: clamp(1.7rem, 3.3vw, 2.9rem); text-align: center; margin: 28px auto; max-width: 1250px; line-height: 1.22; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1380px; width: 100%; margin: 0 auto; }
+  .opt { border-radius: 22px; padding: 18px 22px; font-size: clamp(1.15rem, 2.2vw, 1.85rem); font-weight: 600; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; min-height: 104px; transition: transform .3s, opacity .3s; color: #fff; box-shadow: 0 7px 0 rgba(0,0,0,.28); }
+  .opt .letter { font-family: var(--disp); text-transform: lowercase; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 3.4rem; line-height: 1; padding-top: 6px; background: rgba(255,255,255,.24); }
+  .opt .otext { flex: 1; position: relative; z-index: 1; }
+  .opt.o0 { background: var(--o0); } .opt.o1 { background: var(--o1); } .opt.o2 { background: var(--o2); color: var(--uva-d); } .opt.o3 { background: var(--o3); box-shadow: inset 0 0 0 4px rgba(255,255,255,.55), 0 7px 0 rgba(0,0,0,.28); }
+  .opt.o2 .letter { background: rgba(46,41,52,.14); }
+  .opt.gone { opacity: .12; text-decoration: line-through; }
+  .opt.dim { opacity: .28; }
+  .opt.right { transform: scale(1.03); box-shadow: 0 0 0 7px #fff, 0 7px 0 rgba(0,0,0,.28); }
+  .opt.right .letter::after { content: "✓"; font-family: var(--body); font-weight: 700; font-size: 2.2rem; }
+  .opt.right .letter span { display: none; }
+  .opt.peek::after { content: "✓ correcta"; position: absolute; right: 16px; top: 8px; font-size: .5em; background: #fff; color: var(--uva); border-radius: 999px; padding: 1px 10px; font-weight: 700; }
+  .opt .count { position: relative; z-index: 1; font-family: var(--disp); font-size: 1.5em; min-width: 1.5em; text-align: right; line-height: 1; }
+  .opt .bar { position: absolute; left: 0; bottom: 0; height: 12px; display: flex; width: 100%; background: rgba(0,0,0,.18); }
+  .opt .bar i { display: block; height: 100%; transition: width .6s; box-shadow: inset -2px 0 0 rgba(255,255,255,.6); }
+  .ov-foot { margin-top: auto; padding-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .answered { font-weight: 600; font-size: 1.3rem; }
+  .answered b { font-family: var(--disp); font-size: 3rem; font-weight: 400; color: var(--menta); }
+  .progress { height: 12px; width: 340px; max-width: 70vw; background: rgba(255,255,255,.14); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .progress i { display: block; height: 100%; background: var(--menta); transition: width .3s; }
+  .ov-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ov-actions button { box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .result-banner { text-align: center; margin: 28px auto 8px; padding: 14px 30px 10px; border-radius: 22px; display: table; box-shadow: 0 7px 0 rgba(0,0,0,.28); font-family: var(--disp); text-transform: lowercase; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; }
+  .result-sub { text-align: center; font-size: 1.2rem; font-weight: 500; }
+  .fast { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; align-items: center; }
+  .fast span { background: rgba(255,255,255,.12); padding: 5px 14px; border-radius: 99px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.2); padding: 3px 12px; border-radius: 999px; }
+  .legend .sym { background: #fff; }
+
+  #ovOver { background: var(--salvia); }
+  .over-title { font-size: clamp(3rem, 7vw, 5.6rem); margin: 10px auto 18px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .over-title .sym { background: #fff; }
+  .final-teams { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .final-teams span { padding: 7px 18px; border-radius: 999px; font-weight: 600; font-size: 1.15rem; display: inline-flex; align-items: center; gap: 8px; color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .final-teams .sym { background: #fff; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 16px; margin: 30px 0 16px; }
+  .podium > div { width: 200px; text-align: center; border-radius: 22px 22px 0 0; padding: 14px 8px; color: var(--uva); }
+  .podium .p1 { height: 240px; background: var(--coral); color: #fff; }
+  .podium .p2 { height: 190px; background: var(--menta); }
+  .podium .p3 { height: 150px; background: var(--crema); }
+  .podium .medal { font-family: var(--disp); font-size: 3.6rem; line-height: 1; }
+  .podium .pname { font-size: 1.25rem; font-weight: 700; word-break: break-word; margin-top: 4px; }
+  .rest-rank { width: 100%; max-width: 680px; margin: 0 auto; columns: 2; column-gap: 40px; font-size: 1.05rem; text-align: left; padding-left: 40px; }
+  .confetti { position: fixed; top: -24px; width: 26px; height: 26px; z-index: 45; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(112vh) rotate(540deg); } }
+
+  /* ---------- Modales ---------- */
+  .modal-bg { position: fixed; inset: 0; background: rgba(46,41,52,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  .modal-bg.on { display: flex; }
+  .modal { background: var(--crema); border-radius: 24px; width: 100%; max-width: 580px; padding: 22px 24px; max-height: 92vh; overflow-y: auto; box-shadow: 0 14px 0 rgba(46,41,52,.3); }
+  .modal.wide { max-width: 1000px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 2.2rem; color: var(--coral); }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+  .opt-row { display: flex; flex-direction: column; gap: 10px; }
+  .qcard { border-radius: 18px; padding: 14px; margin-bottom: 12px; background: #fff; box-shadow: var(--sh-s); }
+  .qcard textarea { width: 100%; padding: 9px 11px; border: 2px solid #e6dfe8; border-radius: 12px; resize: vertical; min-height: 48px; font-weight: 600; font-size: .98rem; }
+  .qcard textarea:focus, .qcard input[type=text]:focus, .field:focus { outline: none; border-color: var(--salvia); }
+  .qcard .ogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 680px) { .qcard .ogrid { grid-template-columns: 1fr; } }
+  .qcard label { display: flex; gap: 7px; align-items: center; }
+  .qcard .lt { font-family: var(--disp); text-transform: lowercase; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; flex: none; color: #fff; font-size: 1.9rem; line-height: 1; padding-top: 3px; }
+  .qcard input[type=text] { flex: 1; padding: 7px 10px; border: 2px solid #e6dfe8; border-radius: 10px; min-width: 0; font-size: .95rem; }
+  .qcard input[type=radio] { width: 20px; height: 20px; accent-color: var(--salvia); flex: none; }
+  .qcard .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; color: var(--muted); font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+  .qcard .qhead button { padding: 4px 10px; box-shadow: none; background: var(--crema); }
+  .topic-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; position: sticky; top: -22px; background: var(--crema); padding: 10px 0; z-index: 2; border-bottom: 2px solid #e6dfe8; }
+  .err { color: var(--ladrillo); font-weight: 700; }
+  .field { width: 100%; padding: 10px 14px; border: 2px solid #e6dfe8; border-radius: 12px; font-weight: 600; font-size: 1.05rem; }
+
+  .toast-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .toast { background: var(--uva); color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 600; box-shadow: var(--sh-s); animation: pop .2s; }
+  .toast.bad { background: var(--ladrillo); }
+  .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--ladrillo); color: #fff; text-align: center; font-weight: 600; padding: 7px; z-index: 100; display: none; }
+</style>
+</head>
+<body>
+<i class="deco hash"></i><i class="deco o1"></i><i class="deco o2"></i>
+<div class="conn" id="conn">Sin conexión con el servidor… reintentando</div>
+
+<header>
+  <div class="brand">
+    <img src="/marca/logo-claro.png" alt="#tresenlinea" />
+    <small>Pantalla del docente</small>
+  </div>
+  <div class="toolbar">
+    <label>Tema</label>
+    <select id="topicSel" onchange="api('settings',{topic:this.value})"></select>
+    <label>Tiempo</label>
+    <select id="timerSel" onchange="api('settings',{timer:+this.value})">
+      <option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option>
+      <option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option>
+    </select>
+    <label>Tablero</label>
+    <select id="sizeSel" onchange="api('settings',{boardSize:this.value})">
+      <option value="auto">Auto</option><option value="3">3×3 · 9 preguntas</option><option value="4">4×4 · 16 preguntas</option>
+    </select>
+    <button class="b-coral" onclick="newBoard()">⚡ Nuevo tablero</button>
+    <button onclick="confirmDo('¿Reiniciar el tablero actual con las mismas preguntas?', () => api('resetBoard'))">↺ Reiniciar</button>
+    <button id="lobbyBtn" onclick="api('lobby')">📱 Sala / QR</button>
+    <button onclick="openEditor()">✏️ Preguntas</button>
+    <button onclick="openModal('optsModal')" title="Opciones">⚙️</button>
+  </div>
+</header>
+
+<!-- SALA -->
+<section id="vLobby" class="view">
+  <div class="lobby">
+    <div class="card qr-box">
+      <img class="lobby-logo" src="/marca/logo-color.png" alt="#tresenlinea momentos de aprendizaje" />
+      <h2 class="disp">¡sumate al juego!</h2>
+      <div class="hint">Conectate al mismo Wi-Fi que esta computadora y escaneá el código</div>
+      <div class="qr-frame"><img id="qrBig" alt="Código QR" /></div><br>
+      <div class="join-url" id="joinUrl">…</div>
+      <div class="hint" id="netHint" style="color:var(--ladrillo);font-weight:700"></div>
+      <div style="margin-top:10px" id="ipPick"></div>
+    </div>
+    <div>
+      <div class="lobby-head">
+        <h2 class="disp"><span id="nPlayers">0</span> conectados</h2>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600">
+          Equipos
+          <div class="seg" id="teamSeg">
+            <button data-n="2" onclick="setTeams(2)">2</button><button data-n="3" onclick="setTeams(3)">3</button><button data-n="4" onclick="setTeams(4)">4</button>
+          </div>
+        </div>
+      </div>
+      <div class="teams-lobby" id="teamsLobby"></div>
+      <p class="hint" style="color:var(--uva)">⇄ cambia a un alumno de equipo · ✕ lo saca · ✎ renombra el equipo. Se puede entrar con la partida empezada.</p>
+      <div class="lobby-actions">
+        <button class="b-uva b-big" onclick="api('shuffleTeams')">🔀 Mezclar equipos</button>
+        <button class="b-coral b-big" id="startBtn" onclick="api('start')">▶ Empezar partida</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JUEGO -->
+<section id="vGame" class="view">
+  <div class="game">
+    <aside>
+      <div class="card">
+        <h3 class="side-title disp">equipos</h3>
+        <div id="teamCards"></div>
+        <div class="hint">
+          <b>Reglas rápidas</b><br>
+          • Elegí una casilla o sorteala.<br>
+          • <b>Todos</b> responden a la vez.<br>
+          • <b>El primero en acertar gana la casilla</b> para su equipo.<br>
+          • Puntos por orden de llegada: 1º 1000, 2º 750, 3º 700… (mínimo 300).<br>
+          • ⚡ Robo: libera una casilla de un rival.<br>
+          • 3 en línea = +10 al equipo.
+        </div>
+      </div>
+    </aside>
+    <main>
+      <div id="turnBanner" class="turn-banner"></div>
+      <div class="pick-row" id="pickRow"><button class="b-coral b-big" onclick="api('pick',{cell:'random'})">🎲 Sortear casilla</button></div>
+      <div id="board" class="board"></div>
+    </main>
+    <aside>
+      <div class="card">
+        <h3 class="side-title disp">ranking</h3>
+        <ul class="rank-list" id="rankSide"></ul>
+        <div class="mini-qr"><img id="qrSmall" alt="QR" /><div id="joinUrlSmall"></div></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- PREGUNTA -->
+<div class="overlay" id="ovQuestion">
+  <i class="deco hash"></i><i class="deco o1"></i><i class="deco o2"></i>
+  <div class="ov-band" id="qBand">
+    <div class="tag"><span id="qSym"></span><div><div class="t1" id="qTag"></div><div class="t2" id="qTag2"></div></div><span class="special-tag" id="qSpecial">⚡ Casilla robo</span></div>
+    <div class="timer" id="timerNum">20</div>
+  </div>
+  <div class="ov-body">
+    <div class="tline" id="tline"><i id="tlineBar"></i></div>
+    <div class="q-text" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="ov-foot">
+      <div>
+        <div class="answered"><b id="qAnswered">0</b> de <span id="qOnline">0</span> respondieron</div>
+        <div class="progress"><i id="qProg" style="width:0"></i></div>
+        <div style="font-weight:600;margin-top:6px;color:var(--menta)" id="fiftyInfo"></div>
+      </div>
+      <div class="ov-actions">
+        <button onclick="togglePeek()" id="btnPeek" title="Marca la respuesta correcta en esta pantalla (¡se ve en el proyector!)">👁 Ver respuesta</button>
+        <button class="b-menta" onclick="api('endNow')">⏭ Cerrar ya</button>
+        <div class="assign" id="assignBox" title="Para jugar en voz alta: el docente decide qué equipo gana la casilla"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="overlay" id="ovReveal">
+  <i class="deco hash"></i><i class="deco o1"></i><i class="deco o2"></i>
+  <div class="ov-band" id="rBand">
+    <div class="tag"><span id="rSym"></span><div><div class="t1" id="rTag"></div><div class="t2" id="rTag2"></div></div></div>
+    <div class="legend" id="rLegend"></div>
+  </div>
+  <div class="ov-body">
+    <div class="q-text" id="rText" style="margin:8px auto 22px;font-size:clamp(1.3rem,2.5vw,2.1rem)"></div>
+    <div class="opts" id="rOpts"></div>
+    <div class="result-banner" id="rBanner"></div>
+    <div class="result-sub" id="rSub"></div>
+    <div class="fast" id="rFast"></div>
+    <div class="ov-foot" style="justify-content:flex-end">
+      <button class="b-coral b-big" onclick="api('next')">Continuar ▶ <small style="opacity:.75;font-weight:400">(espacio)</small></button>
+    </div>
+  </div>
+</div>
+
+<!-- FIN DE TABLERO -->
+<div class="overlay" id="ovOver">
+  <i class="deco hash"></i><i class="deco o1"></i><i class="deco o2"></i>
+  <div class="ov-body" style="text-align:center">
+    <img src="/marca/logo-claro.png" alt="" style="height:64px;margin:0 auto" />
+    <div class="over-title disp" id="oTitle"></div>
+    <div class="final-teams" id="oTeams"></div>
+    <div class="podium" id="oPodium"></div>
+    <ol class="rest-rank" id="oRest" start="4"></ol>
+    <div class="ov-foot" style="justify-content:center">
+      <button class="b-coral b-big" onclick="newBoard()">⚡ Nuevo tablero</button>
+      <button class="b-big" onclick="downloadCSV()">📥 Resultados</button>
+      <button class="b-uva b-big" onclick="api('lobby')">📱 Volver a la sala</button>
+    </div>
+  </div>
+</div>
+
+<!-- OPCIONES -->
+<div class="modal-bg" id="optsModal">
+  <div class="modal">
+    <div class="modal-head"><h3 class="disp">opciones</h3><button onclick="closeModal('optsModal')">✕</button></div>
+    <div class="opt-row">
+      <button onclick="downloadCSV()">📥 Descargar resultados (CSV para Excel)</button>
+      <button onclick="toggleFS()">🖥️ Pantalla completa</button>
+      <button onclick="api('shuffleTeams')">🔀 Mezclar equipos al azar</button>
+      <button onclick="confirmDo('¿Poner en cero todos los puntajes (individuales y de equipo)?', () => api('resetScores'))">🧮 Reiniciar puntajes</button>
+      <button class="b-ladrillo" onclick="confirmDo('¿Sacar a TODOS los jugadores? Tendrán que volver a ingresar.', () => api('clearPlayers'))">🚪 Sacar a todos los jugadores (nueva clase)</button>
+    </div>
+    <p class="hint" style="margin-top:16px">
+      <b>Control remoto desde tu celular</b> (misma red). Abrí esta dirección; la clave se mantiene aunque reinicies el programa:<br>
+      <code id="remoteUrl" style="font-size:.95rem;font-weight:700;color:var(--uva)"></code>
+    </p>
+    <p class="hint">Los resultados se guardan solos en la carpeta <b>resultados</b> al terminar cada tablero.</p>
+  </div>
+</div>
+
+<!-- EDITOR -->
+<div class="modal-bg" id="editorModal">
+  <div class="modal wide">
+    <div class="modal-head"><h3 class="disp">banco de preguntas</h3><button onclick="closeModal('editorModal')">✕</button></div>
+    <div class="topic-bar">
+      <b>Tema:</b>
+      <select id="edTopic" onchange="edSwitch(this.value)"></select>
+      <button onclick="edNewTopic()">＋ Nuevo tema</button>
+      <button onclick="edRenameTopic()">✎ Renombrar</button>
+      <button class="b-ladrillo" onclick="edDeleteTopic()">🗑 Borrar tema</button>
+      <span class="hint" id="edCount"></span>
+    </div>
+    <div id="edList"></div>
+    <button onclick="edAddQ()" style="width:100%">＋ Agregar pregunta</button>
+    <p class="hint">El tablero 3×3 usa 9 preguntas al azar del tema y el 4×4 usa 16. Marcá con el círculo la correcta. C y D son opcionales (por ejemplo, Verdadero/Falso).</p>
+    <div id="edErr" class="err"></div>
+    <div class="modal-actions" style="justify-content:space-between">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="document.getElementById('edImport').click()">📂 Importar</button>
+        <button onclick="edExport()">💾 Exportar</button>
+        <input type="file" id="edImport" accept=".json,application/json" style="display:none" onchange="edImportFile(this)" />
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="closeModal('editorModal')">Cancelar</button>
+        <button class="b-salvia" onclick="edSave()">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMAR / PEDIR TEXTO -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal" style="max-width:460px">
+    <p id="confirmText" style="font-size:1.08rem;font-weight:600;margin-top:0"></p>
+    <input id="confirmInput" class="field" maxlength="40" style="display:none" />
+    <div class="modal-actions">
+      <button onclick="closeModal('confirmModal')">Cancelar</button>
+      <button class="b-coral" id="confirmOk">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+const LETTERS = ['A', 'B', 'C', 'D'];
+const params = new URLSearchParams(location.search);
+const KEY = params.get('k') || localStorage.getItem('tl_hostKey') || '';
+if (params.get('k')) localStorage.setItem('tl_hostKey', KEY);
+
+let S = null, offset = 0, prev = {}, info = null, chosenUrl = localStorage.getItem('tl_url') || '', peek = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => Date.now() + offset;
+const T = id => (S && S.teams.find(t => t.id === id)) || { id, name: '?', color: '#999', fg: '#fff', sym: 'x' };
+const sym = (id, color) => `<i class="sym sym-${T(id).sym}"${color ? ` style="background:${color}"` : ''}></i>`;
+const letter = i => `<span class="letter"><span>${LETTERS[i].toLowerCase()}</span></span>`;
+
+function toast(msg, bad) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+async function api(action, body = {}, method = 'POST') {
+  unlockAudio();
+  try {
+    const r = await fetch('/api/host/' + action, {
+      method, headers: { 'Content-Type': 'application/json', 'X-Host-Key': KEY },
+      body: method === 'GET' ? undefined : JSON.stringify(body),
+    });
+    const ct = r.headers.get('content-type') || '';
+    const data = ct.includes('json') ? await r.json() : null;
+    if (!r.ok) { toast(data?.error || 'Error', true); return null; }
+    return data;
+  } catch { toast('Sin conexión con el servidor', true); return null; }
+}
+function openModal(id) { $(id).classList.add('on'); }
+function closeModal(id) { $(id).classList.remove('on'); }
+function confirmDo(text, fn) { askText(text, null, fn); }
+function askText(text, value, fn) {
+  $('confirmText').textContent = text;
+  const inp = $('confirmInput');
+  inp.style.display = value === null ? 'none' : ''; inp.value = value ?? '';
+  $('confirmOk').onclick = () => { const v = inp.value; closeModal('confirmModal'); fn(v); };
+  inp.onkeydown = e => { if (e.key === 'Enter') $('confirmOk').click(); };
+  openModal('confirmModal');
+  if (value !== null) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+}
+function newBoard() {
+  if (S && (S.phase === 'question' || (S.phase === 'board' && S.board.some(c => c.owner))))
+    confirmDo('Hay un tablero en juego. ¿Generar uno nuevo?', () => api('newBoard'));
+  else api('newBoard');
+}
+function setTeams(n) {
+  if (S.phase !== 'lobby') return toast('Volvé a la sala para cambiar los equipos', true);
+  if (S.board.length && S.board.some(c => c.owner) && !S.winner && !S.draw) confirmDo(`Cambiar a ${n} equipos termina el tablero actual. ¿Seguir?`, () => api('setTeams', { numTeams: n }));
+  else api('setTeams', { numTeams: n });
+}
+function renameTeam(id) { askText(`Nombre del equipo ${T(id).name}:`, T(id).name, v => api('renameTeam', { team: id, name: v })); }
+function toggleFS() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+function downloadCSV() {
+  fetch('/api/host/export.csv', { headers: { 'X-Host-Key': KEY } }).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'resultados_tres_en_linea.csv'; a.click();
+  }).catch(() => toast('No se pudo descargar', true));
+}
+
+/* ---------- Sonidos (sin archivos) ---------- */
+let ac = null;
+function unlockAudio() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} }
+document.addEventListener('pointerdown', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
+function tone(freq, start, dur, type = 'sine', vol = .15) {
+  if (!ac || ac.state !== 'running') return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.connect(g); g.connect(ac.destination);
+  const t = ac.currentTime + start;
+  o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  join: () => tone(880, 0, .12, 'triangle', .08),
+  start: () => [523, 659, 784].forEach((f, i) => tone(f, i * .08, .15, 'triangle')),
+  tick: () => tone(1000, 0, .05, 'square', .05),
+  correct: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * .1, .25, 'triangle')),
+  error: () => tone(180, 0, .4, 'sawtooth', .18),
+  win: () => [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => tone(f, i * .13, .35, 'triangle', .16)),
+};
+// Confeti con los símbolos de la marca
+function confetti(color) {
+  const syms = ['x', 'o', 'hash', 'plus'], cols = [color, '#98c7bc', '#e25160', '#fff'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'confetti sym sym-' + syms[i % 4];
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.animationDuration = 2.2 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 5800);
+  }
+}
+
+/* ---------- Conexión ---------- */
+let es = null;
+function connect() {
+  if (es) es.close();
+  es = new EventSource('/events?role=host&k=' + encodeURIComponent(KEY));
+  es.onopen = () => { $('conn').style.display = 'none'; };
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    offset = d.now - Date.now();
+    if (d.badKey) {
+      es.close();
+      $('conn').textContent = 'Clave de docente incorrecta. Abrí la dirección que figura en ⚙️ Opciones (en la compu del juego).';
+      $('conn').style.display = 'block'; localStorage.removeItem('tl_hostKey'); return;
+    }
+    S = d; render();
+  };
+  es.onerror = () => {
+    $('conn').textContent = 'Sin conexión con el servidor… reintentando';
+    $('conn').style.display = 'block';
+    if (es.readyState === 2) setTimeout(connect, 2000);
+  };
+}
+
+async function loadInfo() {
+  info = await api('info', {}, 'GET');
+  if (!info) return;
+  const urls = info.addresses.map(a => a.url);
+  if (!urls.includes(chosenUrl)) chosenUrl = urls[0] || '';
+  $('remoteUrl').textContent = chosenUrl ? chosenUrl + 'docente?k=' + info.hostKey : '(sin red)';
+  if (info.addresses.length > 1) {
+    $('ipPick').innerHTML = '<span class="hint">¿Los celulares no entran? Probá otra red: </span><select id="ipSel"></select>';
+    $('ipSel').innerHTML = info.addresses.map(a => `<option value="${esc(a.url)}">${esc(a.ip)} — ${esc(a.name)}</option>`).join('');
+    $('ipSel').value = chosenUrl;
+    $('ipSel').onchange = e => { chosenUrl = e.target.value; localStorage.setItem('tl_url', chosenUrl); paintQR(); };
+  }
+  $('netHint').textContent = chosenUrl ? '' : '⚠ No se detectó red. Conectá la compu a un Wi-Fi o activá un hotspot y recargá.';
+  paintQR();
+}
+function paintQR() {
+  const src = chosenUrl ? '/qr.svg?t=' + encodeURIComponent(chosenUrl) : '';
+  $('qrBig').src = src; $('qrSmall').src = src;
+  const pretty = chosenUrl.replace(/^http:\/\//, '').replace(/\/$/, '');
+  $('joinUrl').textContent = pretty || 'sin red'; $('joinUrlSmall').textContent = pretty;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const s = S;
+  const ts = $('topicSel'), tk = JSON.stringify(s.topics);
+  if (ts.dataset.k !== tk) { ts.innerHTML = Object.entries(s.topics).map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join(''); ts.dataset.k = tk; }
+  ts.value = s.topic;
+  if (![...$('timerSel').options].some(o => o.value === String(s.timer))) $('timerSel').insertAdjacentHTML('beforeend', `<option value="${s.timer}">${s.timer} s</option>`);
+  $('timerSel').value = String(s.timer);
+  $('sizeSel').value = String(s.boardSize);
+
+  const lobby = s.phase === 'lobby' || !s.board.length;
+  $('vLobby').classList.toggle('on', lobby);
+  $('vGame').classList.toggle('on', !lobby);
+  $('ovQuestion').classList.toggle('on', s.phase === 'question');
+  $('ovReveal').classList.toggle('on', s.phase === 'reveal');
+  $('ovOver').classList.toggle('on', s.phase === 'over');
+  $('lobbyBtn').disabled = s.phase === 'question';
+
+  if (lobby) renderLobby(s); else renderGame(s);
+  if (s.phase === 'question') renderQuestion(s);
+  if (s.phase === 'reveal') renderReveal(s);
+  if (s.phase === 'over') renderOver(s);
+
+  if (prev.phase && prev.phase !== s.phase) {
+    if (s.phase === 'question') { sfx.start(); peek = false; }
+    if (s.phase === 'reveal') {
+      (s.winner ? sfx.win : s.result?.team ? sfx.correct : sfx.error)();
+      if (s.winner) confetti(T(s.winner).color);
+    }
+  }
+  if (prev.n !== undefined && s.ranking.length > prev.n) sfx.join();
+  prev = { phase: s.phase, n: s.ranking.length };
+}
+
+function renderLobby(s) {
+  const r = s.ranking;
+  $('nPlayers').textContent = r.filter(p => p.online).length;
+  document.querySelectorAll('#teamSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === s.numTeams));
+  $('teamsLobby').style.gridTemplateColumns = `repeat(${s.teams.length === 3 ? 3 : 2}, 1fr)`;
+  $('teamsLobby').innerHTML = s.teams.map(t => {
+    const list = r.filter(p => p.team === t.id).sort((a, b) => a.name.localeCompare(b.name));
+    return `<div class="team-col">
+      <div class="th" style="background:${t.color}">
+        ${sym(t.id, '#fff')}<span class="tname disp">${esc(t.name)}</span>
+        <button onclick="renameTeam('${t.id}')" title="Renombrar equipo">✎</button>
+        <span class="tcount">${list.length}</span>
+      </div>
+      <div class="chips ${r.length > 40 ? 'compact' : ''}">${list.map(p => `<span class="chip ${p.online ? '' : 'off'}" title="${p.online ? 'Conectado' : 'Desconectado'}">${esc(p.name)}
+        <button title="Cambiar de equipo" onclick="api('movePlayer',{id:'${p.id}'})">⇄</button>
+        <button title="Sacar" onclick="kickP('${p.id}')">✕</button></span>`).join('') || '<span class="hint">Esperando jugadores…</span>'}</div>
+    </div>`;
+  }).join('');
+  $('startBtn').textContent = s.board.length && !s.winner && !s.draw ? '▶ Volver al tablero' : '▶ Empezar partida';
+}
+function kickP(id) {
+  const p = S.ranking.find(x => x.id === id); if (!p) return;
+  confirmDo(`¿Sacar a ${p.name} del juego?`, () => api('kick', { id }));
+}
+
+function renderGame(s) {
+  $('teamCards').innerHTML = s.teams.map(t => `
+    <div class="tcard">
+      <div class="th" style="background:${t.color}">${sym(t.id, '#fff')}<span class="nm disp">${esc(t.name)}</span><span class="pts">${s.teamScores[t.id]} pts</span></div>
+      <div class="tb">👥 ${s.teamCounts[t.id]} jugadores · 50/50 ${s.wildcards[t.id] ? '✔' : '✗ usado'}
+        ${s.teamCounts[t.id] <= 15 ? `<div class="names">${esc(s.ranking.filter(p => p.team === t.id).map(p => p.name).join(' · '))}</div>` : ''}</div>
+    </div>`).join('');
+  const b = $('turnBanner');
+  b.style.background = 'var(--uva)';
+  b.innerHTML = `<div style="text-align:center"><div class="big">¡el más rápido gana la casilla!</div><div class="small">${s.phase === 'board' ? 'Tocá una casilla o sorteala' : 'Pregunta en curso'}</div></div>`;
+  $('pickRow').style.visibility = s.phase === 'board' ? 'visible' : 'hidden';
+
+  const bd = $('board');
+  bd.style.gridTemplateColumns = `repeat(${s.size}, 1fr)`;
+  bd.style.maxWidth = s.size === 4 ? 'min(660px, 66vh)' : 'min(580px, 62vh)';
+  bd.innerHTML = s.board.map((c, i) => {
+    const win = s.winLine && s.winLine.includes(i) ? ' win' : '';
+    const ch = s.phase === 'question' && s.round && s.round.cell === i ? ' choosing' : '';
+    if (c.owner) { const o = T(c.owner); return `<div class="cell taken${win}" style="background:${o.color}">${sym(o.id, '#fff')}<div class="owner">${esc(o.name)}</div></div>`; }
+    return `<div class="cell${c.special ? ' special' : ''}${ch}" ${s.phase === 'board' ? `onclick="api('pick',{cell:${i}})"` : ''}><div class="num">${i + 1}</div></div>`;
+  }).join('');
+
+  $('rankSide').innerHTML = s.ranking.slice(0, 12).map(p =>
+    `<li><span class="rank-pos">${p.pos}</span>${sym(p.team, T(p.team).color)}<span class="rank-name">${esc(p.name)}</span><span class="rank-score">${p.score}</span></li>`
+  ).join('') || '<li class="hint">Todavía no hay jugadores</li>';
+}
+
+function optsHTML(r, mode, s) {
+  return r.opts.map((o, i) => {
+    let cls = `opt o${i}`;
+    if (r.eliminated?.includes(i)) cls += ' gone';
+    if (mode === 'q' && peek && i === r.ans) cls += ' peek';
+    let extra = '';
+    if (mode === 'r') {
+      const res = s.result;
+      const per = s.teams.map(t => ({ t, n: (res.counts[t.id] || [])[i] || 0 }));
+      const total = per.reduce((a, x) => a + x.n, 0);
+      const max = Math.max(1, ...r.opts.map((_, k) => s.teams.reduce((a, t) => a + ((res.counts[t.id] || [])[k] || 0), 0)));
+      cls += i === res.ans ? ' right' : ' dim';
+      extra = `<span class="count">${total}</span><span class="bar">${per.map(x => `<i style="width:${x.n / max * 100}%;background:${x.t.color}"></i>`).join('')}</span>`;
+    }
+    return `<div class="${cls}">${letter(i)}<span class="otext">${esc(o)}</span>${extra}</div>`;
+  }).join('');
+}
+
+function renderQuestion(s) {
+  const r = s.round;
+  $('qBand').style.background = 'var(--coral)';
+  $('qSym').innerHTML = '';
+  $('qTag').textContent = `casilla ${r.cell + 1}`;
+  $('qTag2').textContent = '¡El primero en acertar la gana para su equipo!';
+  $('qSpecial').style.display = s.board[r.cell].special ? '' : 'none';
+  $('qText').textContent = r.q;
+  $('qOpts').innerHTML = optsHTML(r, 'q', s);
+  $('qAnswered').textContent = r.answeredCount;
+  $('qOnline').textContent = r.onlineCount;
+  $('qProg').style.width = (r.onlineCount ? Math.min(100, r.answeredCount / r.onlineCount * 100) : 0) + '%';
+  $('fiftyInfo').textContent = Object.entries(r.fiftyBy || {}).map(([t, n]) => `🎯 ${T(t).name} usó el 50/50 (${n})`).join(' · ');
+  const ak = s.teams.map(t => t.id).join();
+  if ($('assignBox').dataset.k !== ak) {
+    $('assignBox').dataset.k = ak;
+    $('assignBox').innerHTML = '<b>Dar la casilla a:</b>' + s.teams.map(t => `<button style="background:${t.color}" onclick="api('resolve',{team:'${t.id}'})">${sym(t.id, '#fff')}${esc(t.name)}</button>`).join('') + `<button class="b-ladrillo" onclick="api('resolve',{team:null})">Nadie</button>`;
+  }
+  $('btnPeek').textContent = peek ? '🙈 Ocultar' : '👁 Ver respuesta';
+}
+function togglePeek() { peek = !peek; if (S?.phase === 'question') renderQuestion(S); }
+
+function renderReveal(s) {
+  const res = s.result, tt = res.team ? T(res.team) : null;
+  $('rBand').style.background = tt ? tt.color : 'var(--uva)';
+  $('rSym').innerHTML = tt ? sym(res.team, '#fff') : '';
+  $('rTag').textContent = tt ? tt.name : 'casilla libre';
+  $('rTag2').textContent = `Casilla ${res.cell + 1} · ${res.nCorrect} de ${res.nAnswers} acertaron`;
+  $('rLegend').innerHTML = s.teams.map(t => `<span>${sym(t.id, tt && t.id === tt.id ? '#fff' : t.color)}${esc(t.name)}</span>`).join('');
+  $('rText').textContent = s.round ? s.round.q : '';
+  $('rOpts').innerHTML = s.round ? optsHTML({ opts: s.round.opts, eliminated: s.round.eliminated }, 'r', s) : '';
+  let banner, sub = [], bg = '#fff', fg = 'var(--uva)';
+  if (tt && res.first && !res.forced) { banner = `¡${res.first.name} fue el más rápido! ${tt.name} gana la casilla ${res.cell + 1}`; bg = tt.color; fg = '#fff'; }
+  else if (tt) { banner = `${tt.name} gana la casilla ${res.cell + 1}`; bg = tt.color; fg = '#fff'; sub.push('Decidido por el docente'); }
+  else { banner = res.forced ? 'la casilla queda libre' : 'nadie acertó: la casilla queda libre'; bg = 'var(--ladrillo)'; fg = '#fff'; if (res.swapped) sub.push('La casilla tendrá una pregunta nueva'); }
+  if (tt && res.first && !res.forced) sub.push(`Respondió bien en ${(res.first.ms / 1000).toFixed(1)} s`);
+  if (res.stolen !== null) sub.push(`⚡ ¡Robo! Le sacó la casilla ${res.stolen + 1} a ${T(res.stolenFrom).name}`);
+  else if (res.special && tt) sub.push('⚡ Casilla robo, pero los rivales no tenían casillas');
+  if (s.winner) { banner = `¡tres en línea! gana ${T(s.winner).name} (+10)`; bg = 'var(--coral)'; fg = '#fff'; }
+  else if (s.draw) sub.push('🤝 Tablero completo: ¡empate!');
+  $('rBanner').textContent = banner;
+  $('rBanner').style.background = bg; $('rBanner').style.color = fg;
+  $('rSub').textContent = sub.join(' · ');
+  $('rFast').innerHTML = res.fastest.length
+    ? '<b>⚡ Más rápidos</b>' + res.fastest.map(f => `<span>${f.rank}º ${sym(f.team, '#fff')}${esc(f.name)} · ${(f.ms / 1000).toFixed(1)}s · +${f.pts}</span>`).join('')
+    : '';
+}
+
+function renderOver(s) {
+  const w = s.winner ? T(s.winner) : null;
+  $('oTitle').innerHTML = w ? `${sym(w.id, '#fff')}<span>¡ganó ${esc(w.name)}!</span>` : '<span>¡empate!</span>';
+  $('ovOver').style.background = w ? w.color : 'var(--salvia)';
+  $('oTeams').innerHTML = s.teams.map(t => `<span style="background:${t.color};${t.color === (w && w.color) ? 'box-shadow:0 0 0 3px #fff' : ''}">${sym(t.id, '#fff')}${esc(t.name)}: ${s.teamScores[t.id]} pts</span>`).join('');
+  const r = s.ranking;
+  $('oPodium').innerHTML = [1, 0, 2].filter(i => r[i]).map(i =>
+    `<div class="p${i + 1}"><div class="medal">${i + 1}<span style="font-family:var(--body);font-size:.4em;vertical-align:top">º</span></div><div class="pname">${esc(r[i].name)}</div><div style="font-weight:500">${r[i].score} pts</div><div style="font-size:1.6rem;margin-top:6px">${sym(r[i].team, i === 0 ? '#fff' : T(r[i].team).color)}</div></div>`).join('');
+  $('oRest').innerHTML = r.slice(3, 15).map(p => `<li>${esc(p.name)} — ${p.score}</li>`).join('');
+}
+
+/* ---------- Temporizador ---------- */
+let lastTick = -1;
+setInterval(() => {
+  if (!S || S.phase !== 'question' || !S.round) return;
+  const left = Math.max(0, (S.round.deadline - now()) / 1000), sec = Math.ceil(left);
+  $('timerNum').textContent = sec;
+  $('tlineBar').style.width = (left / (S.round.duration / 1000) * 100) + '%';
+  $('timerNum').classList.toggle('low', sec <= 5);
+  $('tline').classList.toggle('low', sec <= 5);
+  if (sec <= 5 && sec > 0 && sec !== lastTick) sfx.tick();
+  lastTick = sec;
+}, 100);
+
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea,select') || document.querySelector('.modal-bg.on')) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && S?.phase === 'reveal') { e.preventDefault(); api('next'); }
+});
+
+/* ---------- Editor de preguntas ---------- */
+let ED = null, edCur = '';
+async function openEditor() {
+  const b = await api('questions', {}, 'GET'); if (!b) return;
+  ED = JSON.parse(JSON.stringify(b));
+  edCur = S?.topic && ED[S.topic] ? S.topic : Object.keys(ED)[0] || '';
+  $('edErr').textContent = '';
+  edRender(); openModal('editorModal');
+}
+function edCollect() {
+  if (!edCur || !ED[edCur]) return;
+  ED[edCur] = [...document.querySelectorAll('#edList .qcard')].map(card => {
+    const q = card.querySelector('textarea').value;
+    const raw = [...card.querySelectorAll('input[type=text]')].map(i => i.value);
+    const sel = +([...card.querySelectorAll('input[type=radio]')].find(r => r.checked)?.value ?? -1);
+    const opts = [], map = {};
+    raw.forEach((o, i) => { if (o.trim() || i < 2) { map[i] = opts.length; opts.push(o); } });
+    return { q, opts, ans: map[sel] ?? -1 };
+  });
+}
+function edRender() {
+  $('edTopic').innerHTML = Object.keys(ED).map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  $('edTopic').value = edCur;
+  const qs = ED[edCur] || [];
+  $('edCount').textContent = edCur ? `${qs.length} preguntas${qs.length < 9 ? ` — ⚠ faltan ${9 - qs.length} para un 3×3` : qs.length < 16 ? ` — ${16 - qs.length} más para un 4×4` : ' — alcanza para 3×3 y 4×4'}` : 'Creá un tema para empezar';
+  $('edList').innerHTML = qs.map((q, i) => `
+    <div class="qcard">
+      <div class="qhead"><span>Pregunta ${i + 1}</span><button onclick="edDelQ(${i})" title="Borrar">🗑</button></div>
+      <textarea placeholder="Escribí la pregunta…">${esc(q.q)}</textarea>
+      <div class="ogrid">${[0, 1, 2, 3].map(k => `
+        <label><input type="radio" name="ans${i}" value="${k}" ${q.ans === k ? 'checked' : ''} title="Marcar como correcta">
+        <span class="lt" style="background:var(--o${k});${k === 2 ? 'color:var(--uva)' : ''}">${LETTERS[k].toLowerCase()}</span>
+        <input type="text" value="${esc(q.opts[k] ?? '')}" placeholder="${k < 2 ? 'Opción' : 'Opción (opcional)'}"></label>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function edSwitch(t) { edCollect(); edCur = t; edRender(); }
+function edAddQ() {
+  if (!edCur) return edNewTopic();
+  edCollect(); ED[edCur].push({ q: '', opts: ['', '', '', ''], ans: 0 }); edRender();
+  const last = $('edList').lastElementChild;
+  if (last) { last.scrollIntoView({ behavior: 'smooth' }); last.querySelector('textarea').focus(); }
+}
+function edDelQ(i) { edCollect(); ED[edCur].splice(i, 1); edRender(); }
+function edNewTopic() {
+  askText('Nombre del nuevo tema:', '', n => {
+    n = n.trim(); if (!n) return;
+    edCollect(); if (ED[n]) return toast('Ese tema ya existe', true);
+    edCur = n; ED[edCur] = []; edRender(); edAddQ();
+  });
+}
+function edRenameTopic() {
+  if (!edCur) return;
+  askText('Nuevo nombre del tema:', edCur, n => {
+    n = n.trim(); if (!n || n === edCur) return;
+    edCollect(); if (ED[n]) return toast('Ese tema ya existe', true);
+    const out = {}; for (const [k, v] of Object.entries(ED)) out[k === edCur ? n : k] = v;
+    ED = out; edCur = n; edRender();
+  });
+}
+function edDeleteTopic() {
+  if (!edCur) return;
+  confirmDo(`¿Borrar el tema "${edCur}" y todas sus preguntas?`, () => { delete ED[edCur]; edCur = Object.keys(ED)[0] || ''; edRender(); });
+}
+async function edSave() {
+  edCollect();
+  for (const [t, qs] of Object.entries(ED)) {
+    const i = qs.findIndex(q => !q.q.trim() || q.opts.some(o => !o.trim()) || q.ans < 0);
+    if (i >= 0) { edCur = t; edRender(); $('edErr').textContent = `"${t}", pregunta ${i + 1}: completá el enunciado, al menos A y B, y marcá la correcta.`; $('edList').children[i]?.scrollIntoView({ behavior: 'smooth' }); return; }
+  }
+  if (!Object.keys(ED).length) { $('edErr').textContent = 'Tiene que haber al menos un tema.'; return; }
+  const ok = await api('questions', ED, 'PUT');
+  if (ok) { closeModal('editorModal'); toast('✔ Preguntas guardadas'); }
+}
+function edExport() {
+  edCollect();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(ED, null, 2)], { type: 'application/json' }));
+  a.download = 'preguntas.json'; a.click();
+}
+function edImportFile(input) {
+  const f = input.files[0]; if (!f) return;
+  f.text().then(txt => {
+    try {
+      let d = JSON.parse(txt);
+      // También acepta el archivo de casillas de la versión original (una lista)
+      if (Array.isArray(d)) d = { [f.name.replace(/\.json$/i, '')]: d };
+      edCollect();
+      let added = 0, dup = 0;
+      for (const [t, qs] of Object.entries(d)) {
+        if (!Array.isArray(qs)) continue;
+        ED[t] = ED[t] || [];
+        const seen = new Set(ED[t].map(q => q.q.trim().toLowerCase()));
+        for (const q of qs) {
+          if (!q || typeof q.q !== 'string' || !Array.isArray(q.opts)) continue;
+          if (seen.has(q.q.trim().toLowerCase())) { dup++; continue; }
+          ED[t].push({ q: q.q, opts: q.opts.map(String), ans: Number.isInteger(q.ans) ? q.ans : -1 }); seen.add(q.q.trim().toLowerCase()); added++;
+        }
+      }
+      edCur = Object.keys(d)[0] || edCur; edRender();
+      toast(`Importadas ${added} preguntas${dup ? ` (${dup} repetidas omitidas)` : ''}. Tocá "Guardar cambios".`);
+    } catch { toast('El archivo no es válido', true); }
+    input.value = '';
+  });
+}
+
+connect();
+loadInfo();
+</script>
+</body>
+</html>

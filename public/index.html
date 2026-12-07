@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Resolvélo — Soluciones paso a paso</title>
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #f8fafc;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .step-done {
+      opacity: 0.72;
+      background-color: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .step-done .step-title {
+      text-decoration: line-through;
+      color: #166534;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .mic-active::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: pulse-ring 1.4s infinite;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="mostrarVista('inicio')">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+          ✓
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-none tracking-tight text-slate-900">Resolvélo</h1>
+          <span class="text-[11px] font-medium text-slate-500">De problema a solución</span>
+        </div>
+      </div>
+
+      <button id="btnPlanBadge" onclick="abrirModalPro()" class="px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200">
+        <span id="planBadgeText">Plan Gratis (3/3)</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 pb-24">
+      <!-- VISTA INICIO -->
+      <section id="vistaInicio" class="space-y-5">
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md">
+          <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-1">Asistente de acción</p>
+          <h2 class="text-xl font-extrabold leading-snug">¿Qué tenés que resolver hoy?</h2>
+          <p class="text-emerald-50 text-sm mt-1.5 opacity-95">Contame tu problema y te armo los pasos exactos con los mensajes listos para copiar y enviar.</p>
+        </div>
+
+        <!-- Caja de consulta -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="relative">
+            <textarea
+              id="inputProblema"
+              rows="4"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-none"
+              placeholder="Ej: Me cobraron dos veces una compra con tarjeta de crédito y el banco no me responde..."
+            ></textarea>
+          </div>
+
+          <!-- Acciones multimedia (Voz y Archivo Pro) -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="btnVoz"
+                onclick="toggleDictadoVoz()"
+                class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+              >
+                <span class="relative z-10">🎙️ Dictar</span>
+              </button>
+
+              <label
+                id="btnAdjuntar"
+                onclick="verificarAdjunto(event)"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 cursor-pointer transition"
+              >
+                <span>📎 Factura / Foto</span>
+                <span class="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded font-bold">PRO</span>
+                <input type="file" id="inputArchivo" accept="image/*,.pdf" class="hidden" onchange="archivoSeleccionado(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div id="archivoPreview" class="hidden items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-2 rounded-xl text-xs">
+            <span id="archivoNombre" class="truncate font-medium">archivo.pdf</span>
+            <button onclick="quitarArchivo()" class="text-emerald-700 font-bold ml-2">✕</button>
+          </div>
+
+          <button
+            id="btnResolver"
+            onclick="generarPlan()"
+            class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>Armar plan paso a paso</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- Ejemplos rápidos -->
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">Probá con un caso común</p>
+          <div class="grid gap-2">
+            <button onclick="usarEjemplo('Pedí la baja de internet hace 2 meses y me siguen mandando facturas con deuda.')" class="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 transition flex items-center justify-between group">
+              <div>
+                <span class="text-[11px] font-bold text-emerald-600">Reclamos</span>
+                <p class="text-sm font-semibold text-slate-800">Me siguen cobrando un servicio dado de baja</p>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600 font-bold">→</span>
+            </button>
+
+            <button onclick="usarEjemplo('Compré un electrodoméstico online, llegó golpeado y la tienda no se quiere hacer cargo del cambio.')" class="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 transition flex items-center justify-between group">
+              <div>
+                <span class="text-[11px] font-bold text-blue-600">Compras</span>
+                <p class="text-sm font-semibold text-slate-800">Producto llegó roto y no aceptan devolución</p>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600 font-bold">→</span>
+            </button>
+
+            <button onclick="usarEjemplo('Tengo que renovar el registro de conducir vencido y no sé qué papeles llevar ni cómo sacar turno.')" class="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 transition flex items-center justify-between group">
+              <div>
+                <span class="text-[11px] font-bold text-purple-600">Trámites</span>
+                <p class="text-sm font-semibold text-slate-800">Renovar licencia de conducir sin vueltas</p>
+              </div>
+              <span class="text-slate-400 group-hover:text-emerald-600 font-bold">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA CARGANDO -->
+      <section id="vistaCargando" class="hidden py-16 text-center space-y-4">
+        <div class="w-14 h-14 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
+        <div>
+          <h3 class="font-bold text-lg text-slate-900">Analizando tu caso...</h3>
+          <p class="text-sm text-slate-500 mt-1">Armando los pasos exactos y redactando tus mensajes.</p>
+        </div>
+      </section>
+
+      <!-- VISTA PLAN DE ACCIÓN -->
+      <section id="vistaPlan" class="hidden space-y-4">
+        <button onclick="mostrarVista('inicio')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800">
+          ← Nueva consulta
+        </button>
+
+        <!-- Tarjeta Resumen -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="planCategoria" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Reclamos</span>
+            <span id="planTiempo" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">⏱️ 15 min</span>
+            <span id="planDificultad" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Dificultad: Baja</span>
+          </div>
+
+          <h2 id="planTitulo" class="text-lg font-extrabold text-slate-900 leading-snug">Título del plan</h2>
+          <p id="planDiagnostico" class="text-xs leading-relaxed text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+
+          <!-- Barra de Progreso -->
+          <div class="pt-1">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-600">Tu progreso</span>
+              <span id="progresoTexto" class="text-emerald-600">0% completado</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="progresoBarra" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Pasos -->
+        <div id="listaPasos" class="space-y-3"></div>
+
+        <!-- Banner Upsell si es Free -->
+        <div id="bannerUpsellPlan" class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">⭐</span>
+            <h4 class="font-extrabold text-sm text-amber-950">¿Querés el escrito legal completo?</h4>
+          </div>
+          <p class="text-xs text-amber-900 leading-relaxed">Con <strong>Resolvélo Pro</strong> desbloqueás reclamos formales listos para Defensa del Consumidor, escaneo de facturas y consultas ilimitadas.</p>
+          <button onclick="abrirModalPro()" class="mt-1 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition">
+            Conocer Resolvélo Pro
+          </button>
+        </div>
+      </section>
+
+      <!-- VISTA HISTORIAL -->
+      <section id="vistaHistorial" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900">Mis resoluciones</h2>
+          <span id="contadorHistorial" class="text-xs font-semibold text-slate-500">0 guardadas</span>
+        </div>
+        <div id="listaHistorial" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 px-6 py-2.5 flex justify-around items-center z-20">
+      <button onclick="mostrarVista('inicio')" id="navInicio" class="flex flex-col items-center gap-0.5 text-emerald-600 font-bold text-xs">
+        <span class="text-lg">✨</span>
+        <span>Resolver</span>
+      </button>
+      <button onclick="mostrarVista('historial')" id="navHistorial" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-xs">
+        <span class="text-lg">📋</span>
+        <span>Mis casos</span>
+      </button>
+      <button onclick="abrirModalPro()" class="flex flex-col items-center gap-0.5 text-amber-600 hover:text-amber-700 font-bold text-xs">
+        <span class="text-lg">⭐</span>
+        <span>Pro</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL UPGRADE PRO -->
+  <div id="modalPro" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">MEMBRESÍA PRO</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-2">Resolvé todo sin límites</h3>
+        </div>
+        <button onclick="cerrarModalPro()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><strong>Consultas ilimitadas</strong> todos los meses (sin tope de 3).</span></li>
+        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><strong>Escritos formales y legales</strong> listos para presentar.</span></li>
+        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><strong>Subida de facturas, contratos y capturas</strong> para análisis.</span></li>
+        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span> <span><strong>Historial completo</strong> guardado en tu dispositivo.</span></li>
+      </ul>
+
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
+        <p class="text-xs text-slate-500 font-semibold">Suscripción mensual</p>
+        <p class="text-2xl font-extrabold text-slate-900 mt-0.5">$4.900 <span class="text-xs font-normal text-slate-500">ARS / mes</span></p>
+      </div>
+
+      <div class="space-y-2">
+        <!-- Reemplazá el href con tu link real de suscripción de Mercado Pago -->
+        <a
+          id="linkMercadoPago"
+          href="https://www.mercadopago.com.ar"
+          target="_blank"
+          rel="noopener"
+          class="block w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-center font-bold text-sm shadow-sm transition"
+        >
+          Suscribirme con Mercado Pago
+        </a>
+
+        <button
+          onclick="toggleModoDemoPro()"
+          id="btnToggleDemoPro"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
+        >
+          Activar modo Pro de prueba (Demo)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+    Copiado al portapapeles
+  </div>
+
+  <script>
+    // Registrar Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    const LIMITE_GRATIS = 3;
+    let estado = {
+      esPro: localStorage.getItem('resolvelo_pro') === 'true',
+      usosMes: parseInt(localStorage.getItem('resolvelo_usos') || '0', 10),
+      historial: JSON.parse(localStorage.getItem('resolvelo_historial') || '[]'),
+      planActual: null,
+      archivoAdjunto: null
+    };
+
+    function guardarEstado() {
+      localStorage.setItem('resolvelo_pro', estado.esPro);
+      localStorage.setItem('resolvelo_usos', estado.usosMes);
+      localStorage.setItem('resolvelo_historial', JSON.stringify(estado.historial));
+      actualizarUIPlan();
+    }
+
+    function actualizarUIPlan() {
+      const badge = document.getElementById('btnPlanBadge');
+      const text = document.getElementById('planBadgeText');
+      const btnDemo = document.getElementById('btnToggleDemoPro');
+      const bannerUpsell = document.getElementById('bannerUpsellPlan');
+
+      if (estado.esPro) {
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-100 text-amber-800 border border-amber-300';
+        text.textContent = '⭐ Resolvélo Pro';
+        if (btnDemo) btnDemo.textContent = 'Volver a Plan Gratis (Demo)';
+        if (bannerUpsell) bannerUpsell.classList.add('hidden');
+      } else {
+        const restantes = Math.max(0, LIMITE_GRATIS - estado.usosMes);
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200';
+        text.textContent = `Plan Gratis (${restantes}/${LIMITE_GRATIS})`;
+        if (btnDemo) btnDemo.textContent = 'Activar modo Pro de prueba (Demo)';
+        if (bannerUpsell) bannerUpsell.classList.remove('hidden');
+      }
+    }
+
+    function mostrarVista(vista) {
+      ['vistaInicio', 'vistaCargando', 'vistaPlan', 'vistaHistorial'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('navInicio').className = 'flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-xs';
+      document.getElementById('navHistorial').className = 'flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-semibold text-xs';
+
+      if (vista === 'inicio') {
+        document.getElementById('vistaInicio').classList.remove('hidden');
+        document.getElementById('navInicio').className = 'flex flex-col items-center gap-0.5 text-emerald-600 font-bold text-xs';
+      } else if (vista === 'cargando') {
+        document.getElementById('vistaCargando').classList.remove('hidden');
+      } else if (vista === 'plan') {
+        document.getElementById('vistaPlan').classList.remove('hidden');
+        document.getElementById('navInicio').className = 'flex flex-col items-center gap-0.5 text-emerald-600 font-bold text-xs';
+      } else if (vista === 'historial') {
+        renderHistorial();
+        document.getElementById('vistaHistorial').classList.remove('hidden');
+        document.getElementById('navHistorial').className = 'flex flex-col items-center gap-0.5 text-emerald-600 font-bold text-xs';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function usarEjemplo(texto) {
+      document.getElementById('inputProblema').value = texto;
+      generarPlan();
+    }
+
+    function verificarAdjunto(e) {
+      if (!estado.esPro) {
+        e.preventDefault();
+        abrirModalPro();
+      }
+    }
+
+    function archivoSeleccionado(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      estado.archivoAdjunto = file.name;
+      document.getElementById('archivoNombre').textContent = '📎 ' + file.name;
+      document.getElementById('archivoPreview').classList.remove('hidden');
+      document.getElementById('archivoPreview').classList.add('flex');
+    }
+
+    function quitarArchivo() {
+      estado.archivoAdjunto = null;
+      document.getElementById('inputArchivo').value = '';
+      document.getElementById('archivoPreview').classList.add('hidden');
+      document.getElementById('archivoPreview').classList.remove('flex');
+    }
+
+    // Dictado por voz nativo del navegador
+    let recognition = null;
+    function toggleDictadoVoz() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        mostrarToast('Tu navegador no soporta dictado por voz');
+        return;
+      }
+      const btn = document.getElementById('btnVoz');
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-AR';
+      recognition.interimResults = false;
+
+      btn.classList.add('mic-active', 'bg-red-100', 'text-red-700');
+      btn.querySelector('span').textContent = '🛑 Escuchando...';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById('inputProblema');
+        input.value = (input.value ? input.value + ' ' : '') + transcript;
+      };
+      recognition.onend = () => {
+        btn.classList.remove('mic-active', 'bg-red-100', 'text-red-700');
+        btn.querySelector('span').textContent = '🎙️ Dictar';
+        recognition = null;
+      };
+      recognition.start();
+    }
+
+    async function generarPlan() {
+      const problema = document.getElementById('inputProblema').value.trim();
+      if (!problema) {
+        mostrarToast('Contame primero qué problema querés resolver');
+        return;
+      }
+
+      if (!estado.esPro && estado.usosMes >= LIMITE_GRATIS) {
+        abrirModalPro();
+        return;
+      }
+
+      mostrarVista('cargando');
+
+      try {
+        const resp = await fetch('/api/resolver', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            problema,
+            esPro: estado.esPro,
+            tieneArchivo: Boolean(estado.archivoAdjunto)
+          })
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          throw new Error(data.error || 'Error al generar el plan');
+        }
+
+        const nuevoPlan = {
+          id: Date.now(),
+          fecha: new Date().toLocaleDateString('es-AR'),
+          problemaOriginal: problema,
+          ...data,
+          pasos: (data.pasos || []).map(p => ({ ...p, completado: false }))
+        };
+
+        if (!estado.esPro) {
+          estado.usosMes += 1;
+        }
+        estado.historial.unshift(nuevoPlan);
+        estado.planActual = nuevoPlan;
+        guardarEstado();
+        renderPlanActual();
+        mostrarVista('plan');
+      } catch (err) {
+        mostrarVista('inicio');
+        alert(err.message);
+      }
+    }
+
+    function renderPlanActual() {
+      const plan = estado.planActual;
+      if (!plan) return;
+
+      document.getElementById('planCategoria').textContent = plan.categoria || 'General';
+      document.getElementById('planTiempo').textContent = '⏱️ ' + (plan.tiempoEstimado || '15 min');
+      document.getElementById('planDificultad').textContent = 'Dificultad: ' + (plan.dificultad || 'Media');
+      document.getElementById('planTitulo').textContent = plan.titulo;
+      document.getElementById('planDiagnostico').textContent = plan.diagnostico;
+
+      const contenedor = document.getElementById('listaPasos');
+      contenedor.innerHTML = '';
+
+      plan.pasos.forEach((paso, idx) => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 border transition ${paso.completado ? 'step-done' : 'bg-white border-slate-200 shadow-sm'}`;
+
+        let plantillaHTML = '';
+        if (paso.plantilla) {
+          plantillaHTML = `
+            <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-emerald-700">📋 ${paso.etiquetaPlantilla || 'Texto listo para copiar'}</span>
+                <button onclick="copiarPlantilla(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                  Copiar texto
+                </button>
+              </div>
+              <textarea id="tpl_${idx}" rows="4" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 focus:outline-none focus:border-emerald-500">${paso.plantilla}</textarea>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <button onclick="togglePaso(${idx})" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${paso.completado ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white'}">
+              ${paso.completado ? '✓' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-slate-400">PASO ${paso.numero || idx + 1}</span>
+                <span class="text-[11px] font-semibold text-slate-400">${paso.tiempo || ''}</span>
+              </div>
+              <h3 class="step-title font-bold text-sm text-slate-900 mt-0.5">${paso.titulo}</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${paso.descripcion}</p>
+              ${plantillaHTML}
+            </div>
+          </div>
+        `;
+        contenedor.appendChild(card);
+      });
+
+      actualizarProgreso();
+    }
+
+    function togglePaso(idx) {
+      if (!estado.planActual) return;
+      estado.planActual.pasos[idx].completado = !estado.planActual.pasos[idx].completado;
+      const enHistorial = estado.historial.findIndex(h => h.id === estado.planActual.id);
+      if (enHistorial !== -1) {
+        estado.historial[enHistorial] = estado.planActual;
+      }
+      guardarEstado();
+      renderPlanActual();
+    }
+
+    function actualizarProgreso() {
+      const pasos = estado.planActual?.pasos || [];
+      if (!pasos.length) return;
+      const hechos = pasos.filter(p => p.completado).length;
+      const pct = Math.round((hechos / pasos.length) * 100);
+      document.getElementById('progresoTexto').textContent = `${pct}% completado (${hechos}/${pasos.length})`;
+      document.getElementById('progresoBarra').style.width = `${pct}%`;
+      if (pct === 100) {
+        mostrarToast('¡Excelente! Completaste todos los pasos 🎉');
+      }
+    }
+
+    function copiarPlantilla(idx) {
+      const textarea = document.getElementById(`tpl_${idx}`);
+      if (!textarea) return;
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        mostrarToast('¡Mensaje copiado! Listo para pegar');
+      });
+    }
+
+    function renderHistorial() {
+      const lista = document.getElementById('listaHistorial');
+      document.getElementById('contadorHistorial').textContent = `${estado.historial.length} guardadas`;
+      lista.innerHTML = '';
+
+      if (!estado.historial.length) {
+        lista.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 space-y-2">
+            <p class="text-sm font-bold text-slate-700">Todavía no tenés casos guardados</p>
+            <p class="text-xs text-slate-500">Cuando generes tu primer plan paso a paso va a aparecer acá.</p>
+          </div>
+        `;
+        return;
+      }
+
+      estado.historial.forEach(item => {
+        const hechos = item.pasos.filter(p => p.completado).length;
+        const total = item.pasos.length;
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          estado.planActual = item;
+          renderPlanActual();
+          mostrarVista('plan');
+        };
+        btn.className = 'w-full text-left bg-white p-4 rounded-2xl border border-slate-200 hover:border-emerald-400 transition space-y-1.5';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-emerald-700">${item.categoria}</span>
+            <span class="text-slate-400">${item.fecha}</span>
+          </div>
+          <p class="font-bold text-sm text-slate-900">${item.titulo}</p>
+          <p class="text-xs text-slate-500">Progreso: ${hechos} de ${total} pasos completados</p>
+        `;
+        lista.appendChild(btn);
+      });
+    }
+
+    function abrirModalPro() {
+      document.getElementById('modalPro').classList.remove('hidden');
+    }
+
+    function cerrarModalPro() {
+      document.getElementById('modalPro').classList.add('hidden');
+    }
+
+    function toggleModoDemoPro() {
+      estado.esPro = !estado.esPro;
+      guardarEstado();
+      cerrarModalPro();
+      mostrarToast(estado.esPro ? '⭐ Modo Pro activado' : 'Volviste al Plan Gratis');
+    }
+
+    function mostrarToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Inicializar
+    actualizarUIPlan();
+  </script>
+</body>
+</html>

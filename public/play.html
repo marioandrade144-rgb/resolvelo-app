@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#4b4352" />
+<title>#tresenlinea — Jugar</title>
+<style>
+  @font-face { font-family: 'TEL Display'; src: url(/fonts/tel-display.ttf) format('truetype'); font-display: block; }
+  @font-face { font-family: 'Poppins'; font-weight: 400; src: local('Poppins'), local('Poppins Regular'), url(/fonts/Poppins-Regular.ttf) format('truetype'); }
+  @font-face { font-family: 'Poppins'; font-weight: 500 600; src: local('Poppins Medium'), url(/fonts/Poppins-Medium.ttf) format('truetype'); }
+  @font-face { font-family: 'Poppins'; font-weight: 700 900; src: local('Poppins Bold'), url(/fonts/Poppins-Bold.ttf) format('truetype'); }
+  :root {
+    --uva: #4b4352; --uva-d: #2e2934; --coral: #e25160; --ladrillo: #af2d24; --menta: #98c7bc; --salvia: #518476; --crema: #faf7f2;
+    --o0: var(--coral); --o1: var(--salvia); --o2: var(--menta); --o3: var(--uva);
+    --team: var(--uva); --muted: #7a7180;
+    --sh: 0 6px 0 rgba(46,41,52,.2);
+    --disp: 'TEL Display', 'Poppins', sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; background: var(--menta); color: var(--uva); display: flex; flex-direction: column; min-height: 100dvh; overscroll-behavior: none; }
+  body.inteam { background: var(--team); }
+  button, input { font: inherit; color: inherit; }
+  button { border: none; border-radius: 18px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .45; }
+  .disp { font-family: var(--disp); text-transform: lowercase; font-weight: 400; line-height: 1; letter-spacing: .02em; }
+  .sym { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; background: currentColor; -webkit-mask: var(--m) center/contain no-repeat; mask: var(--m) center/contain no-repeat; }
+  .sym-x { --m: url(/marca/x.png); } .sym-o { --m: url(/marca/o.png); } .sym-hash { --m: url(/marca/hash.png); } .sym-plus { --m: url(/marca/plus.png); }
+
+  .top { background: rgba(0,0,0,.16); color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .top .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .top .who .sym { font-size: 1.9rem; background: #fff; flex: none; }
+  .top .who .n { font-weight: 700; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top .who small { display: block; font-weight: 500; opacity: .85; font-size: .76rem; }
+  .top .pts { background: #fff; color: var(--uva); padding: 4px 12px; border-radius: 99px; font-weight: 700; white-space: nowrap; }
+  main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; max-width: 560px; width: 100%; margin: 0 auto; }
+  .card { background: #fff; border-radius: 22px; padding: 18px; box-shadow: var(--sh); }
+  .center { text-align: center; }
+  .big { font-family: var(--disp); text-transform: lowercase; font-size: 2.4rem; line-height: 1; margin: 4px 0 6px; }
+  .muted { color: var(--muted); }
+
+  /* Ingreso */
+  .join img.logo { width: 100%; max-width: 330px; display: block; margin: 4px auto 10px; }
+  .join input { width: 100%; padding: 14px; font-size: 1.2rem; border: 3px solid #e6dfe8; border-radius: 16px; margin: 12px 0 10px; text-align: center; font-weight: 600; }
+  .join input:focus { outline: none; border-color: var(--salvia); }
+  .team-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .team-pick button { padding: 12px 6px; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.05rem; box-shadow: var(--sh); border: 4px solid transparent; }
+  .team-pick button .sym { background: #fff; font-size: 1.3rem; }
+  .team-pick button.sel { border-color: var(--uva-d); transform: scale(1.03); }
+  .team-pick .any { background: var(--crema); color: var(--uva); grid-column: 1 / -1; }
+  .go { width: 100%; padding: 16px; font-size: 1.25rem; background: var(--coral); color: #fff; box-shadow: var(--sh); }
+
+  /* Tablero mini */
+  .mini { display: grid; gap: 10px; }
+  .mc { aspect-ratio: 1; border-radius: 16px; background: #fff; display: grid; place-items: center; font-family: var(--disp); font-size: 2.3rem; color: var(--uva); position: relative; box-shadow: var(--sh); }
+  .mini.s4 .mc { font-size: 1.8rem; border-radius: 12px; }
+  .mc.can { animation: glow 1.4s infinite; }
+  @keyframes glow { 50% { transform: scale(.95); } }
+  .mc .sym { font-size: 2.6rem; background: #fff; }
+  .mini.s4 .mc .sym { font-size: 1.9rem; }
+  .mc.sp::after { content: "⚡"; position: absolute; top: 3px; right: 6px; font-size: .9rem; font-family: sans-serif; }
+  .mc.win { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--uva-d); }
+
+  /* Pregunta */
+  .tbar { height: 12px; background: rgba(255,255,255,.35); border-radius: 99px; overflow: hidden; }
+  .tbar i { display: block; height: 100%; background: #fff; transition: width .1s linear; border-radius: 99px; }
+  .qhead { display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 600; }
+  .qhead .t { font-family: var(--disp); font-size: 3.2rem; line-height: 1; }
+  .qtext { font-size: 1.18rem; font-weight: 600; line-height: 1.35; }
+  .role { font-size: .88rem; font-weight: 600; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.92); text-align: center; }
+  .answers { display: grid; gap: 10px; }
+  .ans { color: #fff; padding: 14px; font-size: 1.08rem; text-align: left; display: flex; gap: 12px; align-items: center; min-height: 66px; transition: transform .1s, opacity .2s; box-shadow: 0 5px 0 rgba(0,0,0,.22); }
+  .ans:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
+  .ans .lt { font-family: var(--disp); font-size: 2.6rem; line-height: 1; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255,255,255,.24); padding-top: 4px; }
+  .ans.a0 { background: var(--o0); } .ans.a1 { background: var(--o1); } .ans.a2 { background: var(--o2); color: var(--uva-d); } .ans.a3 { background: var(--o3); }
+  .ans.a2 .lt { background: rgba(46,41,52,.12); }
+  .ans:disabled { opacity: 1; }
+  .ans.gone { opacity: .15; text-decoration: line-through; pointer-events: none; }
+  .ans.mine { box-shadow: 0 0 0 5px #fff, 0 5px 0 rgba(0,0,0,.22); }
+  .ans.notmine { opacity: .3; }
+  .fifty { width: 100%; padding: 13px; background: #fff; color: var(--coral); font-size: 1rem; box-shadow: var(--sh); }
+
+  /* Resultado */
+  .res { border-radius: 22px; padding: 22px 18px 18px; color: #fff; text-align: center; box-shadow: 0 0 0 4px #fff, var(--sh); }
+  .res.good { background: var(--salvia); } .res.bad { background: var(--ladrillo); } .res.none { background: var(--uva); }
+  .res .pts { font-family: var(--disp); font-size: 3.6rem; line-height: 1; }
+  .rank { list-style: none; padding: 0; margin: 8px 0 0; }
+  .rank li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee7ef; align-items: center; }
+  .rank li.me { color: var(--coral); font-weight: 700; }
+  .rank .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .switch { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .switch button { padding: 9px 14px; color: #fff; display: inline-flex; gap: 6px; align-items: center; }
+  .switch button .sym { background: #fff; }
+
+  .conn { background: var(--ladrillo); color: #fff; text-align: center; font-weight: 600; padding: 6px; font-size: .85rem; display: none; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--uva-d); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 600; z-index: 9; max-width: 90%; text-align: center; }
+  .flash { animation: flash .45s; }
+  @keyframes flash { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="conn" id="conn">Reconectando…</div>
+<div class="top" id="top" style="display:none">
+  <div class="who" id="who"></div>
+  <div class="pts" id="pts">0 pts</div>
+</div>
+<main id="app"></main>
+
+<script>
+const LETTERS = ['a', 'b', 'c', 'd'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let me = null;
+try { me = JSON.parse(localStorage.getItem('tl_me') || 'null'); } catch {}
+let S = null, offset = 0, es = null, lastKey = '', pending = false, joinTeam = 'auto', notice = '', joinTeams = [];
+const T = id => (S && S.teams.find(t => t.id === id)) || joinTeams.find(t => t.id === id) || { id, name: '?', color: '#4b4352', sym: 'x' };
+const sym = (id, color) => `<i class="sym sym-${T(id).sym}"${color ? ` style="background:${color}"` : ''}></i>`;
+const saveMe = () => { try { localStorage.setItem('tl_me', JSON.stringify(me)); } catch {} };
+
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+async function post(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) { if (d.unknown) { rejoin(); return null; } toast(d.error || 'Error'); return null; }
+    return d;
+  } catch { toast('Sin conexión. Revisá el Wi-Fi.'); return null; }
+}
+const act = (a, b = {}) => post('/api/play/' + a, { id: me.id, ...b });
+
+/* ---------- Ingreso ---------- */
+async function showJoin() {
+  $('top').style.display = 'none'; document.body.className = '';
+  try { const d = await (await fetch('/api/teams')).json(); joinTeams = d.teams; } catch { joinTeams = []; }
+  if (!joinTeams.some(t => t.id === joinTeam)) joinTeam = 'auto';
+  $('app').innerHTML = `
+    <div class="card join center">
+      <img class="logo" src="/marca/logo-color.png" alt="#tresenlinea momentos de aprendizaje" />
+      ${notice ? `<p style="color:var(--ladrillo);font-weight:700">${esc(notice)}</p>` : ''}
+      <input id="name" maxlength="20" placeholder="Tu nombre" autocomplete="off" value="${esc(me?.name || '')}" />
+      <div class="muted" style="font-weight:600;margin-bottom:8px">Elegí tu equipo</div>
+      <div class="team-pick">
+        ${joinTeams.map(t => `<button data-t="${t.id}" style="background:${t.color}">${sym(t.id, '#fff')}${esc(t.name)}</button>`).join('')}
+        <button class="any" data-t="auto">🎲 Que me toque uno</button>
+      </div>
+      <button class="go" id="go">¡Entrar!</button>
+    </div>`;
+  const sel = () => document.querySelectorAll('.team-pick button').forEach(b => b.classList.toggle('sel', b.dataset.t === joinTeam));
+  document.querySelectorAll('.team-pick button').forEach(b => b.onclick = () => { joinTeam = b.dataset.t; sel(); });
+  sel();
+  $('go').onclick = join;
+  $('name').onkeydown = e => { if (e.key === 'Enter') join(); };
+}
+async function join() {
+  const name = $('name').value.trim();
+  if (!name) { $('name').focus(); return toast('Escribí tu nombre'); }
+  $('go').disabled = true;
+  const d = await post('/api/join', { name, team: joinTeam });
+  if (!d) { $('go').disabled = false; return; }
+  me = d; saveMe(); notice = '';
+  connect();
+}
+let rejoining = false;
+async function rejoin() { // el servidor se reinició: volvemos a entrar con el mismo nombre
+  if (rejoining) return; rejoining = true;
+  if (!me?.name) { rejoining = false; return showJoin(); }
+  const d = await post('/api/join', { name: me.name, team: me.team });
+  rejoining = false;
+  if (d) { me = d; saveMe(); connect(); } else showJoin();
+}
+
+/* ---------- Conexión ---------- */
+function connect() {
+  if (es) es.close();
+  es = new EventSource('/events?role=player&id=' + encodeURIComponent(me.id));
+  es.onopen = () => { $('conn').style.display = 'none'; };
+  es.onerror = () => { $('conn').style.display = 'block'; };
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    offset = d.now - Date.now();
+    if (d.unknown) {
+      es.close(); es = null;
+      if (d.kicked) { notice = 'El docente te sacó de la partida. Podés volver a entrar.'; me = { name: me.name }; saveMe(); return showJoin(); }
+      return rejoin();
+    }
+    const old = S; S = d;
+    if (S.me && (S.me.team !== me.team || S.me.name !== me.name)) { me.team = S.me.team; me.name = S.me.name; saveMe(); }
+    if (old && old.phase !== 'reveal' && S.phase === 'reveal') buzz(S.result?.myPoints > 0 ? [80, 60, 80] : [300]);
+    if (old && old.phase !== 'question' && S.phase === 'question') buzz(60);
+    render();
+  };
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const s = S, mt = T(s.me.team);
+  document.body.className = 'inteam';
+  document.body.style.setProperty('--team', mt.color);
+  document.querySelector('meta[name=theme-color]').content = mt.color;
+  $('top').style.display = 'flex';
+  $('who').innerHTML = `${sym(mt.id, '#fff')}<div style="min-width:0"><div class="n">${esc(s.me.name)}</div><small>${esc(mt.name)} · ${s.me.pos}º de ${s.total}</small></div>`;
+  $('pts').textContent = s.me.score + ' pts';
+
+  // Evita redibujar (y perder un toque) si no cambió nada relevante
+  const key = JSON.stringify([s.phase, s.board, s.teams, s.round && [s.round.cell, s.round.eliminated], s.myAnswer, s.myFifty, s.result && s.result.cell, s.wildcards, s.me.team, s.winner, s.draw, s.phase === 'lobby' && s.teamCounts, s.phase === 'over' && s.top]);
+  if (key === lastKey) return;
+  lastKey = key; pending = false;
+
+  let h = '';
+  if (s.phase === 'lobby' || !s.board.length) {
+    h = `<div class="card center flash">
+      <div style="font-size:4.5rem;color:${mt.color}">${sym(mt.id)}</div>
+      <div class="big">¡ya estás adentro!</div>
+      <div>Jugás para el equipo <b style="color:${mt.color}">${esc(mt.name)}</b></div>
+      <p class="muted">Mirá la pantalla del aula: el juego empieza cuando el docente lo indique.</p>
+      <div class="muted" style="font-size:.85rem">Cambiar de equipo:</div>
+      <div class="switch">${s.teams.filter(t => t.id !== s.me.team).map(t => `<button style="background:${t.color}" onclick="act('team',{team:'${t.id}'})">${sym(t.id, '#fff')}${esc(t.name)} (${s.teamCounts[t.id]})</button>`).join('')}</div>
+    </div>`;
+  } else if (s.phase === 'board') {
+    h = `<div class="card center">
+        <div class="big" style="color:${mt.color}">¡atento!</div><div class="muted">Se viene una pregunta. <b>El primero que acierta</b> gana la casilla para su equipo.</div>
+      </div>
+      <div class="mini s${s.size}" style="grid-template-columns:repeat(${s.size},1fr)">${miniBoard(s)}</div>`;
+  } else if (s.phase === 'question') {
+    const r = s.round, answered = s.myAnswer !== null && s.myAnswer !== undefined;
+    h = `<div class="qhead"><span>Casilla ${r.cell + 1}${s.board[r.cell].special ? ' · ⚡ robo' : ''}</span><span class="t" id="tnum"></span></div>
+      <div class="tbar"><i id="tbar"></i></div>
+      <div class="role">⚡ ¡El primero que acierta gana la casilla para ${esc(mt.name)}!</div>
+      <div class="card qtext">${esc(r.q)}</div>
+      <div class="answers">${r.opts.map((o, i) => {
+        let c = `ans a${i}`;
+        if (r.eliminated.includes(i)) c += ' gone';
+        if (answered) c += i === s.myAnswer ? ' mine' : ' notmine';
+        return `<button class="${c}" ${answered ? 'disabled' : ''} onclick="answer(${i})"><span class="lt">${LETTERS[i]}</span><span>${esc(o)}</span></button>`;
+      }).join('')}</div>
+      ${answered ? `<div class="card center"><b>✔ Respuesta enviada</b><div class="muted">Esperando al resto…</div></div>` : ''}
+      ${s.wildcards[s.me.team] && !s.myFifty && !answered && r.opts.length > 2 ? `<button class="fifty" onclick="fifty()">🎯 Usar el comodín 50/50 de ${esc(mt.name)} (uno por tablero)</button>` : ''}
+      ${s.myFifty ? `<div class="role">🎯 Tu equipo usó el 50/50 en esta pregunta</div>` : ''}`;
+  } else if (s.phase === 'reveal' && s.result) {
+    const r = s.result, p = r.myPoints;
+    const cls = p === null ? 'none' : p > 0 ? 'good' : 'bad';
+    const msg = p === null ? 'no respondiste' : r.myRank === 1 ? '¡el más rápido!' : p > 0 ? '¡correcto!' : 'incorrecto';
+    let team;
+    if (s.winner) team = s.winner === s.me.team ? '🏆 ¡Tu equipo hizo tres en línea!' : `🏆 Ganó ${esc(T(s.winner).name)}`;
+    else if (r.team && r.first && !r.forced) team = `⚡ ${esc(r.first.name)} fue el más rápido: <b style="color:${T(r.team).color}">${esc(T(r.team).name)}</b> gana la casilla ${r.cell + 1}`;
+    else if (r.team) team = `<b style="color:${T(r.team).color}">${esc(T(r.team).name)}</b> gana la casilla ${r.cell + 1}`;
+    else team = 'Nadie acertó: la casilla queda libre';
+    if (r.stolen !== null) team += ` · ⚡ le robó la ${r.stolen + 1} a ${esc(T(r.stolenFrom).name)}`;
+    h = `<div class="res ${cls} flash">
+        <div class="big" style="font-size:3rem">${msg}</div>
+        ${p > 0 ? `<div class="pts">+${p}</div><div style="font-weight:600">Llegaste ${r.myRank}º entre ${r.nCorrect} que acertaron</div>` : ''}
+        ${s.me.streak >= 2 ? `<div style="font-weight:600;margin-top:4px">🔥 Racha de ${s.me.streak}</div>` : ''}
+      </div>
+      <div class="card"><div class="muted" style="font-weight:600;font-size:.85rem">Respuesta correcta</div>
+        <div style="font-size:1.15rem;font-weight:700;margin-top:4px">${LETTERS[r.ans].toUpperCase()}) ${esc(r.opts[r.ans])}</div></div>
+      <div class="card center" style="font-weight:600">${team}${s.draw ? '<br>🤝 Tablero completo: empate' : ''}</div>
+      <div class="card center">Vas <b>${s.me.pos}º de ${s.total}</b> con <b>${s.me.score} pts</b></div>`;
+  } else if (s.phase === 'over') {
+    const won = s.winner === s.me.team;
+    h = `<div class="card center flash">
+        <div style="font-size:4rem;color:${s.winner ? T(s.winner).color : 'var(--uva)'}">${s.winner ? sym(s.winner) : '🤝'}</div>
+        <div class="big">${s.winner ? (won ? '¡ganó tu equipo!' : `ganó ${esc(T(s.winner).name)}`) : '¡empate!'}</div>
+        <div class="muted">${s.teams.map(t => `${esc(t.name)} ${s.teamScores[t.id]}`).join(' · ')} pts</div>
+      </div>
+      <div class="card center"><div class="muted">Tu puesto</div><div class="big" style="font-size:4.4rem;color:var(--coral)">${s.me.pos}<span style="font-family:Poppins;font-size:.45em;vertical-align:top">º</span></div><div>${s.me.score} pts · ${s.me.correct}/${s.me.answered} correctas${s.me.firsts ? ` · ⚡ ${s.me.firsts} veces primero` : ''}</div></div>
+      <div class="card"><b>Top 5</b><ul class="rank">${s.top.map(t => `<li class="${t.id === s.me.id ? 'me' : ''}"><span>${t.pos}.</span><span style="color:${T(t.team).color}">${sym(t.team)}</span><span class="n">${esc(t.name)}</span><span>${t.score}</span></li>`).join('')}</ul></div>`;
+  }
+  $('app').innerHTML = h;
+  tick();
+}
+function miniBoard(s) {
+  return s.board.map((c, i) => {
+    const win = s.winLine && s.winLine.includes(i) ? ' win' : '';
+    if (c.owner) return `<div class="mc${win}" style="background:${T(c.owner).color}">${sym(c.owner, '#fff')}</div>`;
+    return `<div class="mc${c.special ? ' sp' : ''}">${i + 1}</div>`;
+  }).join('');
+}
+async function answer(i) {
+  if (pending) return; pending = true; buzz(25);
+  document.querySelectorAll('.ans').forEach((b, k) => { b.disabled = true; b.classList.add(k === i ? 'mine' : 'notmine'); });
+  const ok = await act('answer', { opt: i });
+  if (!ok) { pending = false; lastKey = ''; render(); }
+}
+async function fifty() { if (pending) return; await act('fifty'); }
+
+function tick() {
+  if (!S || S.phase !== 'question' || !S.round) return;
+  const left = Math.max(0, S.round.deadline - (Date.now() + offset));
+  const n = $('tnum'), b = $('tbar');
+  if (n) n.textContent = Math.ceil(left / 1000);
+  if (b) b.style.width = (left / S.round.duration * 100) + '%';
+}
+setInterval(tick, 100);
+
+// Al volver a la pestaña, el navegador puede haber cortado la conexión
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me?.id && (!es || es.readyState === 2)) connect(); });
+
+if (me?.id) connect(); else showJoin();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "resolvelo-app",
+  "version": "1.0.0",
+  "description": "Resolvélo - Tu asistente de acción paso a paso para problemas cotidianos",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
