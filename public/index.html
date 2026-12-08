@@ -211,7 +211,7 @@
             <span class="text-lg">⭐</span>
             <h4 class="font-extrabold text-sm text-amber-950">¿Querés el escrito legal completo?</h4>
           </div>
-          <p class="text-xs text-amber-900 leading-relaxed">Con <strong>Resolvélo Pro</strong> desbloqueás reclamos formales listos para Defensa del Consumidor, escaneo de facturas y consultas ilimitadas.</p>
+          <p class="text-xs text-amber-900 leading-relaxed">Pronto, con <strong>Resolvélo Pro</strong>, vas a tener reclamos formales listos para Defensa del Consumidor, escaneo de facturas y consultas ilimitadas.</p>
           <button onclick="abrirModalPro()" class="mt-1 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition">
             Conocer Resolvélo Pro
           </button>
@@ -251,7 +251,8 @@
       <div class="flex justify-between items-start">
         <div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">MEMBRESÍA PRO</span>
-          <h3 class="text-xl font-extrabold text-slate-900 mt-2">Resolvé todo sin límites</h3>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-2">Pro: próximamente</h3>
+          <p class="text-xs text-slate-500 mt-1">Esto es lo que estamos preparando:</p>
         </div>
         <button onclick="cerrarModalPro()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
       </div>
@@ -264,30 +265,12 @@
       </ul>
 
       <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
-        <p class="text-xs text-slate-500 font-semibold">Suscripción mensual</p>
-        <p class="text-2xl font-extrabold text-slate-900 mt-0.5">$4.900 <span class="text-xs font-normal text-slate-500">ARS / mes</span></p>
+        <p class="text-sm text-slate-600">Todavía no está disponible. Mientras tanto tenés <strong>3 consultas gratis por mes</strong>.</p>
       </div>
 
-      <div class="space-y-2">
-        <!-- Reemplazá el href con tu link real de suscripción de Mercado Pago -->
-        <a
-          id="linkMercadoPago"
-          href="https://www.mercadopago.com.ar"
-          target="_blank"
-          rel="noopener"
-          class="block w-full py-3.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-center font-bold text-sm shadow-sm transition"
-        >
-          Suscribirme con Mercado Pago
-        </a>
-
-        <button
-          onclick="toggleModoDemoPro()"
-          id="btnToggleDemoPro"
-          class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
-        >
-          Activar modo Pro de prueba (Demo)
-        </button>
-      </div>
+      <button onclick="cerrarModalPro()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+        Entendido
+      </button>
     </div>
   </div>
 
@@ -306,12 +289,20 @@
 
     const LIMITE_GRATIS = 3;
     let estado = {
-      esPro: localStorage.getItem('resolvelo_pro') === 'true',
+      esPro: false, // Pro todavía no está disponible
       usosMes: parseInt(localStorage.getItem('resolvelo_usos') || '0', 10),
       historial: JSON.parse(localStorage.getItem('resolvelo_historial') || '[]'),
       planActual: null,
       archivoAdjunto: null
     };
+
+    // Las consultas gratis se renuevan cada mes
+    const mesActual = new Date().toISOString().slice(0, 7);
+    if (localStorage.getItem('resolvelo_mes') !== mesActual) {
+      estado.usosMes = 0;
+      localStorage.setItem('resolvelo_mes', mesActual);
+      localStorage.setItem('resolvelo_usos', '0');
+    }
 
     function guardarEstado() {
       localStorage.setItem('resolvelo_pro', estado.esPro);
@@ -605,13 +596,6 @@
 
     function cerrarModalPro() {
       document.getElementById('modalPro').classList.add('hidden');
-    }
-
-    function toggleModoDemoPro() {
-      estado.esPro = !estado.esPro;
-      guardarEstado();
-      cerrarModalPro();
-      mostrarToast(estado.esPro ? '⭐ Modo Pro activado' : 'Volviste al Plan Gratis');
     }
 
     function mostrarToast(msg) {
