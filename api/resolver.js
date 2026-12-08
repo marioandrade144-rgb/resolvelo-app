@@ -35,11 +35,12 @@ Respondé ÚNICAMENTE con un JSON válido con esta estructura exacta:
   ]
 }`;
 
-    // Primero el modelo rápido; si falla o tarda más de 25 segundos, prueba el otro
+    // Prueba hasta 3 veces, alternando modelos, por si Google está saturado
     let data;
     let codigo = 'sin respuesta';
 
-    for (const modelo of ['gemini-3.5-flash-lite', 'gemini-3.8-flash']) {
+    for (const [intento, modelo] of ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].entries()) {
+      if (intento > 0) await new Promise(r => setTimeout(r, 2000));
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
@@ -66,7 +67,10 @@ Respondé ÚNICAMENTE con un JSON válido con esta estructura exacta:
     }
 
     if (!data) {
-      return res.status(500).json({ error: `Error al consultar la IA (código ${codigo})` });
+      const mensaje = codigo === 503 || codigo === 429
+        ? `La IA está muy ocupada. Probá de nuevo en un minuto (código ${codigo})`
+        : `Error al consultar la IA (código ${codigo})`;
+      return res.status(500).json({ error: mensaje });
     }
 
     const texto = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
