@@ -35,23 +35,38 @@ Respondé ÚNICAMENTE con un JSON válido con esta estructura exacta:
   ]
 }`;
 
-    const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
+    // Primero el modelo rápido; si falla o tarda más de 25 segundos, prueba el otro
+    let data;
+    let codigo = 'sin respuesta';
+
+    for (const modelo of ['gemini-3.5-flash-lite', 'gemini-3.8-flash']) {
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            }),
+            signal: AbortSignal.timeout(25000)
+          }
+        );
+        const cuerpo = await response.json();
+        if (response.ok) {
+          data = cuerpo;
+          break;
+        }
+        codigo = response.status;
+        console.error('Error Gemini API:', modelo, JSON.stringify(cuerpo));
+      } catch (e) {
+        console.error('Sin respuesta de', modelo, e.name);
       }
-    );
+    }
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error('Error Gemini API:', JSON.stringify(data));
-      return res.status(500).json({ error: `Error al consultar la IA (código ${response.status})` });
+    if (!data) {
+      return res.status(500).json({ error: `Error al consultar la IA (código ${codigo})` });
     }
 
     const texto = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
